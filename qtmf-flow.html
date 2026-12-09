@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow guide · QTMF documentation</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="qtmf-flow.html" aria-current="page" class="current">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Flow guide</h1>
+<p class="lead">Purpose: prepare the Quantum Thermal Machine physics specifications (<code>ThermalizationOperation</code>,
+<code>RainbowTopology</code>, <code>ImaginaryParametricCorrelation</code>, <code>H_AB</code>, <code>LinearTopology</code>,
+<code>TrotterizedHeisenberg*</code>) as readable declarative stages, then execute initial-state preparation,
+Adam ergotropy optimization, and final thermodynamics (<code>E0</code>, <code>Ef</code>, <code>Ws = Ef - E0</code>) in one unified
+executor component (<code>QTMFThermalMachineExecutor</code>) across local simulators or cloud quantum hardware
+(IBM Quantum and IQM Resonance).</p>
+</div>
+<section class="doc-section guide-section" id="deploy-and-run">
+<h2>Deploy and run</h2>
+<p>The commands need access to the private code repository; see the <a href="getting-started.html">getting-started page</a> for the full procedure.</p>
+<p>macOS / Linux:</p>
+<pre tabindex="0"><code class="language-sh">./setup.sh                 # local setup + 3-point demo (no Docker needed)
+./setup.sh --deploy        # build/start NiFi + live demo
+./setup.sh --sync          # copy processor code edits into running NiFi and restart
+</code></pre>
+<p>Windows (PowerShell or Command Prompt):</p>
+<pre tabindex="0"><code class="language-powershell">.\setup.cmd                # local setup + 3-point demo (no Docker needed)
+.\setup.cmd --deploy       # build/start NiFi + live demo
+.\setup.cmd --sync         # copy processor code edits into running NiFi and restart
+</code></pre>
+<p>Direct Python entry points (after setup):</p>
+<pre tabindex="0"><code class="language-sh">uv run --locked python experiments/thermal_machine/deploy.py          # add --base-image &lt;tag&gt; to use a locally built base
+uv run --locked python experiments/thermal_machine/run_simple.py demo # also: point, full, custom --grid, --set
+</code></pre>
+<p>Report: http://localhost:8454/thermal-machine-qtmf/ (live progress: http://localhost:8454/thermal-machine-qtmf/live/index.html).
+NiFi: https://localhost:8452/nifi/ (user <code>admin</code>, password <code>quanifisenha</code>).
+Manually: start every processor except step 1, then right-click step 1, Run Once.</p>
+<p>Report HTML separates the compact result table from expandable energy, baseline, and
+simulator/hardware execution diagnostics. Numbers are rounded for display, with mathematical
+subscripts and scientific exponents; CSV and JSON keep full precision. Narrow screens scroll
+inside each table rather than expanding the whole page. The report processor is
+version <code>0.3.0</code>; installing this flow requires a rebuilt image and matching canvas.</p>
+</section>
+<section class="doc-section guide-section" id="the-16-steps">
+<h2>The 16 steps</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>#</th>
+<th>Processor</th>
+<th>Role / upstream class</th>
+<th>In</th>
+<th>Out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>GenerateFlowFile</td>
+<td>Run Once trigger</td>
+<td>-</td>
+<td>empty FlowFile</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ThermalMachineParameterGrid</td>
+<td>grid</td>
+<td>-</td>
+<td>JSON array of points</td>
+</tr>
+<tr>
+<td>3</td>
+<td>SplitJson</td>
+<td>-</td>
+<td>array</td>
+<td>one FlowFile per point</td>
+</tr>
+<tr>
+<td>4</td>
+<td>EvaluateJsonPath</td>
+<td>-</td>
+<td>point</td>
+<td><code>sweep.*</code> attributes</td>
+</tr>
+<tr>
+<td>5</td>
+<td>QTMFThermalizationOperation</td>
+<td><code>ThermalizationOperation(theta_a, theta_b)</code></td>
+<td><code>sweep.*</code></td>
+<td><code>qtmf.thermalization_spec</code>, angles</td>
+</tr>
+<tr>
+<td>6</td>
+<td>QTMFTopology</td>
+<td><code>RainbowTopology().get_pairs(N)</code></td>
+<td>N</td>
+<td><code>qtmf.correlation_pairs</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>QTMFCorrelationOperation</td>
+<td><code>ImaginaryParametricCorrelation</code></td>
+<td>pairs</td>
+<td><code>qtmf.correlation_spec</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>QTMFHamiltonian</td>
+<td><code>H_AB</code> (QuTiP helpers, <code>main.py</code>)</td>
+<td>N, eps</td>
+<td><code>qtmf.hamiltonian_json</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>QTMFTopology</td>
+<td><code>LinearTopology().get_pairs(N)</code></td>
+<td>N</td>
+<td><code>qtmf.work_pairs</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>QTMFWorkOperation</td>
+<td><code>TrotterizedHeisenbergXX</code></td>
+<td>pairs</td>
+<td><code>qtmf.work_spec</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>QTMFThermalMachineExecutor</td>
+<td>Unified initial state + <code>ErgotropyOptimizer</code> + <code>ThermodynamicsCalculator</code></td>
+<td>specs, <code>H_AB</code></td>
+<td><code>complete</code> row JSON; <code>continue</code>/<code>waiting</code> checkpoints; <code>paused</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>QTMFProgressReport</td>
+<td>Live HTML/CSV progress observer (above step 11)</td>
+<td><code>continue</code>, <code>waiting</code></td>
+<td>checkpoint returned to step 11</td>
+</tr>
+<tr>
+<td>13</td>
+<td>PutFile</td>
+<td>Save paused run records (below step 11)</td>
+<td><code>paused</code></td>
+<td><code>reports/thermal-machine-qtmf/paused/</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>MergeContent</td>
+<td>Defragment</td>
+<td>rows</td>
+<td>whole grid</td>
+</tr>
+<tr>
+<td>15</td>
+<td>QTMFBaselineCheck</td>
+<td>-</td>
+<td>grid of rows</td>
+<td>same rows with <code>baseline_*</code> fields, <code>baseline.*</code> attributes</td>
+</tr>
+<tr>
+<td>16</td>
+<td>QTMFReport</td>
+<td>-</td>
+<td>checked grid</td>
+<td>HTML (with the banner), CSV, JSON, PNG</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="doc-section guide-section" id="workflows-simulators-and-real-hardware">
+<h2>Workflows, simulators, and real hardware</h2>
+<p>Step 11, <strong>Thermal machine executor</strong>, selects with its <strong>Workflow</strong> property whether optimization and the final energy evaluation run on a simulator or on IBM Quantum or IQM Resonance hardware. The workflows, the simulator engines, how to enter credentials in NiFi and how pausing and resuming work are on the <a href="simulators-and-hardware.html">simulators and hardware page</a>.</p>
+</section>
+<section class="doc-section guide-section" id="baseline-verdicts">
+<h2>Baseline verdicts</h2>
+<p>Step 15 compares every row with <code>experiment_extensions/qtmf_baseline.json</code> (the recorded 84-point study plus its
+configuration) and sets <code>baseline_verdict</code>:</p>
+<ul>
+<li>
+<p><code>baseline match</code>: the row's <code>config</code> equals the baseline's and its <code>(epsilon_B, beta_B)</code> is a baseline grid point, with
+    <code>|Ws - baseline Ws| &lt;= Ws Tolerance</code> (default <code>1e-8</code>) and the same status;</p>
+</li>
+<li>
+<p><code>baseline mismatch</code>: same inputs, but <code>Ws</code> beyond the tolerance or another status (a regression);</p>
+</li>
+<li><code>new point</code>: another grid point or any other physics, simulator, noise, or hardware setting: no reference exists;</li>
+<li><code>failed</code>: the point did not compute.</li>
+</ul>
+</section>
+<section class="doc-section guide-section" id="how-objects-cross-wires-and-failure-policy">
+<h2>How objects cross wires and failure policy</h2>
+<p>Operations travel as JSON specs <code>{"class", "args"}</code> rebuilt by a whitelist; <code>H_AB</code> travels as base64 <code>complex128</code> <code>.npy</code> (<code>allow_pickle=False</code>).
+Steps 5–10 send <code>success,failure</code> down one wire. Any step seeing <code>qtmf.error</code> forwards the FlowFile unchanged; step 11 (<code>QTMFThermalMachineExecutor</code>) converts any upstream or internal error into a <code>status=failed</code> row emitted on <code>complete</code>, so <code>MergeContent</code> always finishes and the report is always written.</p></section>
+<footer class="footer">Generated from <code>docs/qtmf-flow.md</code> by <code>tools/build_public_docs.py</code>. The text differs from the Markdown only where it pointed into the private code repository.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#deploy-and-run">Deploy and run</a></li><li><a href="#the-16-steps">The 16 steps</a></li><li><a href="#workflows-simulators-and-real-hardware">Workflows, simulators, and real hardware</a></li><li><a href="#baseline-verdicts">Baseline verdicts</a></li><li><a href="#how-objects-cross-wires-and-failure-policy">How objects cross wires and failure policy</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>

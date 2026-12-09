@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal machine executor (QTMFThermalMachineExecutor) · QTMF processor library</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="qtmf-flow.html">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor" aria-current="page" class="current">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Thermal machine executor <code class="type">QTMFThermalMachineExecutor</code></h1>
+<p class="badges"><span class="badge badge-qats">Step 11</span> <span class="badge badge-neutral">version 0.1.0</span></p>
+<p class="lead">The one box that does the physics of a grid point: it prepares the correlated thermal state, optimizes the work couplings with Adam, and evaluates the initial and final battery energies and <code>Ws</code> on a simulator or on IBM Quantum / IQM Resonance hardware.</p>
+<p class="meta">On the canvas: “11. Thermal machine executor”.</p></div>
+<section class="doc-section" id="overview">
+<h2>What it does</h2>
+
+<p>Steps 5 to 10 only described the machine. This box builds it and runs it. For one grid point it:</p>
+<ol>
+<li>rebuilds the thermalization, correlation and work operations and the battery Hamiltonian from the JSON specifications on the
+FlowFile (only whitelisted operation classes are accepted);</li>
+<li>prepares the initial state of the <code>N</code> qubits;</li>
+<li>runs the Adam optimization of the work couplings, which maximizes the extracted work. The optimization loop runs inside this box:
+the canvas carries one message per grid point, not one per epoch, unless <b>Updates Per Step</b> asks for checkpoints;</li>
+<li>evaluates the energy of the battery before (<code>E0</code>) and after (<code>Ef</code>) the optimized work operation and
+reports <code>Ws = Ef - E0</code>. Extracted work is <code>-Ws</code>.</li>
+</ol>
+<h3>Where it runs: Workflow</h3>
+<p>The <b>Workflow</b> property decides what runs where:
+<code>simulator_only</code> does everything on a simulator;
+<code>simulator_then_hardware</code> optimizes on a simulator and measures the final <code>(E0, Ef, Ws)</code> once on real hardware;
+<code>hardware_only</code> measures on the hardware during the whole optimization too. See the
+<a href="simulators-and-hardware.html">simulator and hardware page</a> for the engines, credentials and the pause and resume mechanics.
+Many properties are hidden unless the selected workflow, engine, mode or noise model needs them.</p>
+<h3>Reproducing the recorded study</h3>
+<p>With the defaults (<code>Workflow = simulator_only</code>, <code>Simulator Engine = automatic</code>,
+<code>Simulation Mode = ideal_exact</code>) the box runs the exact PennyLane/QuTiP classes of the upstream framework (
+<code>QuantumThermalMachine</code>, <code>ErgotropyOptimizer</code>, <code>ThermodynamicsCalculator</code>) and reproduces the recorded 84-point study.
+Any other choice, and any change to the optimizer settings, is a new experiment; the baseline check reports its points as new points.</p>
+<h3>Three outputs, one loop</h3>
+<p>Besides the finished row on <code>complete</code>, the box may return the FlowFile on <code>continue</code> (an accepted checkpoint,
+or the move to the hardware final measurement) or <code>waiting</code> (a hardware job is queued or running). Both are wired through
+<em>Track execution progress</em> and back into this box, which resumes from the checkpoint. A hardware job that is still pending
+therefore does not block a NiFi thread: the box yields and is called again. <code>paused</code> carries a record from which the run can be
+resumed.</p>
+<h3>Failures never stall the merge</h3>
+<p>Any error, including an upstream <code>qtmf.error</code> on the incoming FlowFile, becomes a result row with <code>status = failed</code> and the
+message in <code>error</code>, emitted on <code>complete</code>. The merge therefore always receives one row per grid point and the report is always
+written. Error messages are scrubbed so that a credential never appears in them.</p>
+
+</section>
+<section class="doc-section" id="io">
+<h2>Input and output</h2>
+<div class="io"><div class="card"><div class="card-header"><h3>Reads</h3></div><div class="card-body">
+<p>One FlowFile per grid point carrying the attributes of steps 4 to 10:
+<code>qtmf.num_qubits</code>, <code>qtmf.epsilon_a</code>, <code>qtmf.beta_a</code>, <code>qtmf.epsilon_b</code>, <code>qtmf.beta_b</code>,
+<code>qtmf.thermalization_spec</code>, <code>qtmf.correlation_spec</code>, <code>qtmf.hamiltonian_json</code> and <code>qtmf.work_spec</code>,
+plus <code>sweep.*</code>. A missing one is a failed row. Properties marked Expression Language (the Adam settings) are evaluated per FlowFile.
+When the box receives its own <code>continue</code> or <code>waiting</code> checkpoint back, the checkpoint is in the FlowFile content.</p>
+</div></div><div class="card"><div class="card-header"><h3>Writes</h3></div><div class="card-body">
+<p><code>complete</code>: the content is one JSON result row: grid point, energies <code>energy_initial</code> and <code>energy_final</code>,
+<code>ws</code> and <code>extracted_work</code>, the optimized <code>parameters</code> and <code>initial_parameters</code>, number of
+<code>updates</code> (Adam epochs), <code>status</code>, <code>implementation</code> (which engine ran) and the complete <code>config</code> that the baseline check compares.
+Attributes include <code>qtmf.status</code>, <code>qtmf.ws</code>, <code>qtmf.extracted_work</code>, <code>qtmf.run_id</code>,
+<code>qtmf.live_run_id</code> and <code>qtmf.live_path</code>.</p>
+<p><code>continue</code> and <code>waiting</code>: a checkpoint document, with <code>qtmf.status</code>, <code>qtmf.phase</code> and
+<code>qtmf.epochs</code>. <code>paused</code>: a pause record with the run ID, reason, phase and epoch.</p>
+<p>Checkpoints, progress snapshots and hardware job records are also kept in the <b>Execution Directory</b>.</p>
+</div></div></div>
+</section>
+<section class="doc-section" id="properties">
+<h2>Properties</h2>
+<p>39 properties, 33 required. Bold names are required; NiFi hides properties that do not apply to the current choices and ignores their values. The table shows the defaults and the value set on each canvas box (a highlighted row means the boxes differ).</p>
+<div class="table-wrap"><table class="table summary"><thead><tr><th>Property</th><th>Default</th><th class="lane-col">Canvas: 11. Thermal machine executor</th><th>Shown when</th></tr></thead><tbody><tr class="group-row"><th colspan="4" scope="colgroup">Workflow and simulator</th></tr><tr><td data-label="Property"><strong><a href="#prop-workflow">Workflow</a></strong><span class="hint">dropdown · 3 options</span></td><td data-label="Default"><code>simulator_only</code></td><td data-label="11. Thermal machine executor"><code>simulator_only</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-simulator-engine">Simulator Engine</a></strong><span class="hint">dropdown · 6 options</span></td><td data-label="Default"><code>automatic</code></td><td data-label="11. Thermal machine executor"><code>automatic</code></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-simulation-mode">Simulation Mode</a></strong><span class="hint">dropdown · 3 options</span></td><td data-label="Default"><code>ideal_exact</code></td><td data-label="11. Thermal machine executor"><code>ideal_exact</code></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> or <code>qiskit_statevector</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-aer-method">Aer Method</a></strong><span class="hint">dropdown · 4 options</span></td><td data-label="Default"><code>automatic</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>aer</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-ibm-simulator-device">IBM Simulator Device</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>FakeManilaV2</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>ibm_device</code></td></tr><tr class="group-row"><th colspan="4" scope="colgroup">Simulator noise</th></tr><tr><td data-label="Property"><strong><a href="#prop-noise-model">Noise Model</a></strong><span class="hint">dropdown · 3 options</span></td><td data-label="Default"><code>none</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-1-qubit-error-rate">1-Qubit Error Rate</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>0.0001</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>depolarizing</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-2-qubit-error-rate">2-Qubit Error Rate</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>0.001</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>depolarizing</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-t1--us">T1 (us)</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>100</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>thermal_relaxation</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-t2--us">T2 (us)</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>80</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>thermal_relaxation</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-gate-time--ns">Gate Time (ns)</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>50</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>thermal_relaxation</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-readout-error-rate">Readout Error Rate</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>0</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_shots</code></td></tr><tr class="group-row"><th colspan="4" scope="colgroup">Hardware target and credentials</th></tr><tr><td data-label="Property"><strong><a href="#prop-hardware-provider">Hardware Provider</a></strong><span class="hint">dropdown · 2 options</span></td><td data-label="Default"><code>IBM</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></td></tr><tr><td data-label="Property"><a href="#prop-device">Device</a><span class="hint">free text</span></td><td data-label="Default"><span class="muted">none (blank)</span></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></td></tr><tr><td data-label="Property"><a href="#prop-ibm-api-key">IBM API Key</a><span class="hint">free text</span></td><td data-label="Default"><span class="muted">none (blank)</span></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IBM</code></td></tr><tr><td data-label="Property"><a href="#prop-ibm-instance">IBM Instance</a><span class="hint">free text</span></td><td data-label="Default"><span class="muted">none (blank)</span></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IBM</code></td></tr><tr><td data-label="Property"><a href="#prop-ibm-account">IBM Account</a><span class="hint">free text</span></td><td data-label="Default"><span class="muted">none (blank)</span></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IBM</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-iqm-server-url">IQM Server URL</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>https://resonance.iqm.tech</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IQM</code></td></tr><tr><td data-label="Property"><a href="#prop-iqm-token">IQM Token</a><span class="hint">free text</span></td><td data-label="Default"><span class="muted">none (blank)</span></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IQM</code></td></tr><tr class="group-row"><th colspan="4" scope="colgroup">Adam optimizer</th></tr><tr><td data-label="Property"><strong><a href="#prop-initial-parameters">Initial Parameters</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>uniform01</code></td><td data-label="11. Thermal machine executor"><code>uniform01</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-initial-parameter-seed">Initial Parameter Seed</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>7</code></td><td data-label="11. Thermal machine executor"><code>7</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-learning-rate">Learning Rate</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>0.005</code></td><td data-label="11. Thermal machine executor"><code>0.005</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-max-epochs">Max Epochs</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>10000</code></td><td data-label="11. Thermal machine executor"><code>10000</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-tolerance">Tolerance</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>1e-7</code></td><td data-label="11. Thermal machine executor"><code>1e-7</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-stopping-rule">Stopping Rule</a></strong><span class="hint">dropdown · 2 options</span></td><td data-label="Default"><code>tolerance</code></td><td data-label="11. Thermal machine executor"><code>tolerance</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-finite-difference-epsilon">Finite Difference Epsilon</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>1e-5</code></td><td data-label="11. Thermal machine executor"><code>1e-5</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-beta1">Beta1</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>0.9</code></td><td data-label="11. Thermal machine executor"><code>0.9</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-beta2">Beta2</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>0.999</code></td><td data-label="11. Thermal machine executor"><code>0.999</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-adam-epsilon">Adam Epsilon</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>1e-8</code></td><td data-label="11. Thermal machine executor"><code>1e-8</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr class="group-row"><th colspan="4" scope="colgroup">Shots and seeds</th></tr><tr><td data-label="Property"><strong><a href="#prop-shots">Shots</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>1024</code></td><td data-label="11. Thermal machine executor"><code>1024</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-seed">Seed</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>123</code></td><td data-label="11. Thermal machine executor"><code>123</code></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-final-measurement-shots">Final Measurement Shots</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>2048</code></td><td data-label="11. Thermal machine executor"><code>2048</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-final-measurement-seed">Final Measurement Seed</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>7319</code></td><td data-label="11. Thermal machine executor"><code>7319</code></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code></td></tr><tr class="group-row"><th colspan="4" scope="colgroup">Persistence, progress and hardware limits</th></tr><tr><td data-label="Property"><strong><a href="#prop-updates-per-step">Updates Per Step</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>automatic</code></td><td data-label="11. Thermal machine executor"><code>automatic</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-execution-directory">Execution Directory</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>reports/thermal-machine-qtmf/executions</code></td><td data-label="11. Thermal machine executor"><code>reports/thermal-machine-qtmf/executions</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-reports-directory">Reports Directory</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>reports/thermal-machine-qtmf</code></td><td data-label="11. Thermal machine executor"><code>reports/thermal-machine-qtmf</code></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><a href="#prop-resume-run-id">Resume Run ID</a><span class="hint">free text</span></td><td data-label="Default"><span class="muted">none (blank)</span></td><td data-label="11. Thermal machine executor"><span class="muted">default</span></td><td data-label="Shown when"><span class=muted>always</span></td></tr><tr><td data-label="Property"><strong><a href="#prop-max-hardware-shots">Max Hardware Shots</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>1000000</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-hardware-wait-timeout--s">Hardware Wait Timeout (s)</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>3600</code></td><td data-label="11. Thermal machine executor"><span class="muted">hidden</span></td><td data-label="Shown when"><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></td></tr></tbody></table></div>
+<section class="prop-group-section" id="group-workflow-and-simulator">
+<h3 class="prop-group">Workflow and simulator</h3>
+<section class="card prop" id="prop-workflow">
+<div class="card-header"><h4><a class="anchor" href="#prop-workflow">Workflow</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Optimize and measure on a simulator; optimize on a simulator then run the final initial/final energy evaluation on real quantum hardware; or use hardware measurements throughout optimization and final evaluation.</p>
+
+<p>Where optimization and the final energy evaluation run. The default reproduces the recorded study.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>simulator_only</code> <span class="badge badge-neutral">default</span></td><td>Optimize and evaluate <code>(E0, Ef, Ws)</code> on the selected simulator. No credentials and no network needed.</td></tr><tr><td><code>simulator_then_hardware</code></td><td>Optimize on the selected simulator, then run the final initial-state and optimized-state evaluation on IBM Quantum or IQM Resonance. After the optimization the box returns <code>continue</code> and submits the hardware job.</td></tr><tr><td><code>hardware_only</code></td><td>Use hardware measurements for every optimization step and for the final evaluation, on the same device. Slow (queue waits) and bounded by <b>Max Hardware Shots</b>.</td></tr></tbody></table></div></div>
+<div class="alert alert-tip" role="note"><strong>Tip</strong> Start with <code>simulator_only</code>. Switching to a hardware workflow shows the hardware properties and hides the simulator ones that do not apply.</div>
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-simulator-engine">
+<div class="card-header"><h4><a class="anchor" href="#prop-simulator-engine">Simulator Engine</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> automatic preserves the validated PennyLane/QuTiP exact evaluator for ideal_exact (and uses Aer for noisy modes). Or choose pennylane_statevector, qiskit_statevector, aer, qiskit_basic, or local ibm_device emulation.</p>
+
+<p>Which program evaluates the circuits when the workflow uses a simulator. Some engines force a simulation mode or reject custom noise;
+an inconsistent combination is a failed row with a message naming the rule.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>automatic</code> <span class="badge badge-neutral">default</span></td><td>The default. With <b>Simulation Mode</b> <code>ideal_exact</code> it uses the exact PennyLane/QuTiP classes of the upstream framework and reproduces the 84 baseline points; for the noisy modes it uses Qiskit Aer.</td></tr><tr><td><code>pennylane_statevector</code></td><td>The exact PennyLane/QuTiP statevector engine, explicitly. Only <code>ideal_exact</code>; no noise.</td></tr><tr><td><code>qiskit_statevector</code></td><td>Qiskit <code>Statevector</code> (<code>ideal_exact</code>) or <code>StatevectorSampler</code> (<code>noisy_shots</code>). Not <code>noisy_exact</code>, and no custom noise.</td></tr><tr><td><code>aer</code></td><td>Qiskit Aer, with the choice of method (<b>Aer Method</b>) and optional gate noise and readout error.</td></tr><tr><td><code>qiskit_basic</code></td><td>Qiskit <code>BasicSimulator</code>. Sampled measurements only (<code>noisy_shots</code>); no custom noise.</td></tr><tr><td><code>ibm_device</code></td><td>Local emulation of an IBM device with Aer, using the noise model of an offline snapshot (such as <code>FakeManilaV2</code>) or of a named IBM backend. <code>noisy_shots</code> only. It runs on your computer; it is not hardware.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-simulation-mode">
+<div class="card-header"><h4><a class="anchor" href="#prop-simulation-mode">Simulation Mode</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> ideal_exact evaluates exact expectation values; noisy_exact uses exact density-matrix noise; noisy_shots samples discrete measurement shots.</p>
+
+<p>How the simulator turns the state into expectation values. Shown when the engine is <code>automatic</code>, <code>aer</code> or
+<code>qiskit_statevector</code>; for <code>qiskit_basic</code> and <code>ibm_device</code> sampling is implied.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>ideal_exact</code> <span class="badge badge-neutral">default</span></td><td>Exact expectation values, no noise and no sampling. Deterministic. Required to reproduce the baseline.</td></tr><tr><td><code>noisy_exact</code></td><td>Exact expectation values of a density-matrix simulation that includes the configured gate noise. Deterministic, but needs the density-matrix method.</td></tr><tr><td><code>noisy_shots</code></td><td>Samples discrete measurement shots (<b>Shots</b> per measurement group), with the configured noise and readout error. Results fluctuate unless the seeds are fixed.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> or <code>qiskit_statevector</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-aer-method">
+<div class="card-header"><h4><a class="anchor" href="#prop-aer-method">Aer Method</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Aer simulation algorithm; noisy_exact requires automatic or density_matrix.</p>
+
+<p>The Aer simulation algorithm. Used only with the <code>aer</code> engine. <code>noisy_exact</code> needs <code>automatic</code> or
+<code>density_matrix</code>.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>automatic</code> <span class="badge badge-neutral">default</span></td><td>Let Aer choose the method.</td></tr><tr><td><code>statevector</code></td><td>Dense statevector simulation. Fast for few qubits; cannot represent noisy exact evolution.</td></tr><tr><td><code>density_matrix</code></td><td>Dense density-matrix simulation. Required for exact noise (<code>noisy_exact</code>); memory grows as 4 to the power of N.</td></tr><tr><td><code>matrix_product_state</code></td><td>Tensor-network simulation; useful for larger chains with little entanglement.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>aer</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-ibm-simulator-device">
+<div class="card-header"><h4><a class="anchor" href="#prop-ibm-simulator-device">IBM Simulator Device</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Offline Fake* backend snapshot (for example FakeManilaV2, FakeSherbrooke) or an IBM device name to fetch its calibration noise model for local Aer emulation.</p>
+
+<p>The device to emulate with the <code>ibm_device</code> engine: the name of an offline <code>Fake*</code> backend snapshot (for example
+<code>FakeManilaV2</code>, <code>FakeSherbrooke</code>) or of a calibrated IBM backend whose noise model is fetched. The circuits run locally in Aer;
+no hardware job is submitted.</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>FakeManilaV2</code></dt><dd>The default: an offline snapshot of a 5-qubit device; needs no account.</dd>
+<dt><code>FakeSherbrooke</code></dt><dd>An offline snapshot of a 127-qubit device.</dd>
+</dl></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>ibm_device</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+</section>
+<section class="prop-group-section" id="group-simulator-noise">
+<h3 class="prop-group">Simulator noise</h3>
+<section class="card prop" id="prop-noise-model">
+<div class="card-header"><h4><a class="anchor" href="#prop-noise-model">Noise Model</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Custom gate noise model for Aer / automatic noisy simulation.</p>
+
+<p>Custom gate noise for Aer. Shown for the <code>automatic</code> and <code>aer</code> engines with a noisy simulation mode;
+<code>ideal_exact</code> always runs without noise.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>none</code> <span class="badge badge-neutral">default</span></td><td>No gate noise. (With <code>noisy_shots</code> sampling noise and the readout error rate still apply.)</td></tr><tr><td><code>depolarizing</code></td><td>A depolarizing error after every 1-qubit and 2-qubit gate, with the two error rates below.</td></tr><tr><td><code>thermal_relaxation</code></td><td>Relaxation and dephasing during each gate, from <b>T1</b>, <b>T2</b> and <b>Gate Time</b>.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-1-qubit-error-rate">
+<div class="card-header"><h4><a class="anchor" href="#prop-1-qubit-error-rate">1-Qubit Error Rate</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Depolarizing error probability per 1-qubit gate (0 &lt;= p &lt;= 1).</p>
+
+<p>Probability of a depolarizing error after each single-qubit gate, from 0 to 1. Shown for the <code>depolarizing</code> noise model.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>depolarizing</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-2-qubit-error-rate">
+<div class="card-header"><h4><a class="anchor" href="#prop-2-qubit-error-rate">2-Qubit Error Rate</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Depolarizing error probability per 2-qubit gate (0 &lt;= p &lt;= 1).</p>
+
+<p>Probability of a depolarizing error after each two-qubit gate, from 0 to 1. Real two-qubit gates are typically ten times worse than one-qubit
+gates, which is why the default is larger. Shown for the <code>depolarizing</code> noise model.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>depolarizing</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-t1--us">
+<div class="card-header"><h4><a class="anchor" href="#prop-t1--us">T1 (us)</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Thermal relaxation T1 time in microseconds (&gt; 0).</p>
+
+<p>Energy-relaxation time of every qubit, in microseconds, greater than 0. Shown for the <code>thermal_relaxation</code> noise model.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>thermal_relaxation</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-t2--us">
+<div class="card-header"><h4><a class="anchor" href="#prop-t2--us">T2 (us)</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Thermal relaxation T2 time in microseconds (0 &lt; T2 &lt;= 2*T1).</p>
+
+<p>Dephasing time of every qubit, in microseconds. Must satisfy <code>0 &lt; T2 &le; 2 T1</code>; a larger value is a failed row.
+Shown for the <code>thermal_relaxation</code> noise model.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>thermal_relaxation</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-gate-time--ns">
+<div class="card-header"><h4><a class="anchor" href="#prop-gate-time--ns">Gate Time (ns)</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Gate duration in nanoseconds for thermal relaxation (&gt; 0).</p>
+
+<p>Duration of a gate in nanoseconds, greater than 0. The relaxation applied per gate grows with this time relative to T1 and T2.
+Shown for the <code>thermal_relaxation</code> noise model.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_exact</code> or <code>noisy_shots</code> and <a href="#prop-noise-model">Noise Model</a> is <code>thermal_relaxation</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-readout-error-rate">
+<div class="card-header"><h4><a class="anchor" href="#prop-readout-error-rate">Readout Error Rate</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Symmetric bit-flip readout error probability (0 &lt;= p &lt;= 0.5) for sampled simulation.</p>
+
+<p>Probability that a measured bit is flipped, symmetric for 0 and 1, from 0 to 0.5. Applies only to sampled simulation
+(<code>noisy_shots</code> with the <code>automatic</code> or <code>aer</code> engine). 0 means a perfect readout.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code> and <a href="#prop-simulator-engine">Simulator Engine</a> is <code>automatic</code> or <code>aer</code> and <a href="#prop-simulation-mode">Simulation Mode</a> is <code>noisy_shots</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+</section>
+<section class="prop-group-section" id="group-hardware-target-and-credentials">
+<h3 class="prop-group">Hardware target and credentials</h3>
+<section class="card prop" id="prop-hardware-provider">
+<div class="card-header"><h4><a class="anchor" href="#prop-hardware-provider">Hardware Provider</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Cloud quantum hardware provider for hardware workflows.</p>
+
+<p>Which cloud service runs the hardware part. Shown for the hardware workflows.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>IBM</code> <span class="badge badge-neutral">default</span></td><td>IBM Quantum, using Qiskit Runtime <code>SamplerV2</code> in job mode (Open Plan compatible; no session is opened). The initial-state and optimized-state circuits go into one batched job.</td></tr><tr><td><code>IQM</code></td><td>IQM Resonance, through an isolated worker process that bridges the circuit format of the IQM client library.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-device">
+<div class="card-header"><h4><a class="anchor" href="#prop-device">Device</a></h4><span class="badges"><span class="badge badge-neutral">Optional</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Accessible quantum hardware device name (for example ibm_fez or garnet). Use tools/qtmf_execution.py devices IBM|IQM to list operational devices.</p>
+
+<p>The hardware device to use, required by the hardware workflows. It must be an accessible, operational device such as <code>ibm_fez</code> or
+<code>garnet</code>. Names that look like mock, fake or facade devices are rejected so that an emulator is never mistaken for hardware. The command-line tool of the code repository
+can list the devices that your account can use.</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>ibm_fez</code></dt><dd>An IBM Quantum device name (needs access through your plan).</dd>
+<dt><code>garnet</code></dt><dd>An IQM Resonance device name.</dd>
+</dl></div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-ibm-api-key">
+<div class="card-header"><h4><a class="anchor" href="#prop-ibm-api-key">IBM API Key</a></h4><span class="badges"><span class="badge badge-neutral">Optional</span> <span class="badge badge-neutral">Sensitive · masked</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Paste your IBM Quantum API key here. NiFi masks and encrypts this sensitive value. Takes priority over IBM Account and QISKIT_IBM_TOKEN; never stored in checkpoints or reports.</p>
+
+<p>Your IBM Quantum API key. Paste it here: NiFi masks and encrypts sensitive properties and never shows them again, and this processor never writes the key to checkpoints,
+reports or error messages. It takes priority over <b>IBM Account</b> and over the <code>QISKIT_IBM_TOKEN</code> environment variable of the NiFi process.
+Leave it blank to use one of those instead.</p>
+
+<div class="alert alert-tip" role="note"><strong>Tip</strong> Do not put the key in a shared canvas file or a screenshot. A saved NiFi flow keeps sensitive values encrypted, but treat a key that was ever pasted into a document as exposed.</div>
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IBM</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-ibm-instance">
+<div class="card-header"><h4><a class="anchor" href="#prop-ibm-instance">IBM Instance</a></h4><span class="badges"><span class="badge badge-neutral">Optional</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> IBM Cloud instance CRN. Leave empty to use QISKIT_IBM_INSTANCE or the saved account.</p>
+
+<p>The IBM Cloud instance (CRN) to submit to. Blank means: use <code>QISKIT_IBM_INSTANCE</code> or the instance of the saved account. Not secret, but specific to your IBM Cloud account.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IBM</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-ibm-account">
+<div class="card-header"><h4><a class="anchor" href="#prop-ibm-account">IBM Account</a></h4><span class="badges"><span class="badge badge-neutral">Optional</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Optional saved IBM Quantum account name.</p>
+
+<p>Name of an IBM Quantum account previously saved on the machine that runs NiFi. Lower priority than <b>IBM API Key</b>. Blank means the default account.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IBM</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-iqm-server-url">
+<div class="card-header"><h4><a class="anchor" href="#prop-iqm-server-url">IQM Server URL</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> IQM Resonance HTTPS endpoint.</p>
+
+<p>The HTTPS endpoint of IQM Resonance. It must be a clean <code>https</code> URL without user name, password, query or fragment.
+The default is the public Resonance service.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IQM</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-iqm-token">
+<div class="card-header"><h4><a class="anchor" href="#prop-iqm-token">IQM Token</a></h4><span class="badges"><span class="badge badge-neutral">Optional</span> <span class="badge badge-neutral">Sensitive · masked</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Optional IQM Resonance API token. NiFi masks and encrypts this sensitive value. Leave empty to use IQM_TOKEN from the environment.</p>
+
+<p>Your IQM Resonance API token. Masked and encrypted by NiFi like the IBM key. Blank means: use the <code>IQM_TOKEN</code> environment variable of the NiFi process.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code> and <a href="#prop-hardware-provider">Hardware Provider</a> is <code>IQM</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+</section>
+<section class="prop-group-section" id="group-adam-optimizer">
+<h3 class="prop-group">Adam optimizer</h3>
+<section class="card prop" id="prop-initial-parameters">
+<div class="card-header"><h4><a class="anchor" href="#prop-initial-parameters">Initial Parameters</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> uniform01 (RandomState(seed).random_sample), upstream_global, zeros, or a JSON list.</p>
+
+<p>The starting values of the couplings that Adam optimizes (one per coupling: 3 for the canvas). The default reproduces the
+recorded study. Either one of three keywords or a JSON list. Accepts Expression Language.</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>uniform01</code></dt><dd>Seeded random numbers in [0, 1) from <code>RandomState(Initial Parameter Seed)</code>: the same start for every grid point, reproducible.</dd>
+<dt><code>upstream_global</code></dt><dd>Reproduces the original driver exactly: seeds the global NumPy generator and draws after constructing the machine.</dd>
+<dt><code>zeros</code></dt><dd>Start from all-zero couplings.</dd>
+<dt><code>[0.2, 0.4, 0.1]</code></dt><dd>An explicit JSON list; the length must equal the number of couplings, and every value must be finite.</dd>
+</dl></div>
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-initial-parameter-seed">
+<div class="card-header"><h4><a class="anchor" href="#prop-initial-parameter-seed">Initial Parameter Seed</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Seed for uniform01 and upstream_global.</p>
+
+<p>An integer seed for <code>uniform01</code> and <code>upstream_global</code>. Ignored by <code>zeros</code> and by a JSON list. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-learning-rate">
+<div class="card-header"><h4><a class="anchor" href="#prop-learning-rate">Learning Rate</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Adam learning rate.</p>
+
+<p>Adam's step size, a positive number. Larger values move faster and can overshoot; smaller values need more epochs. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-max-epochs">
+<div class="card-header"><h4><a class="anchor" href="#prop-max-epochs">Max Epochs</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Maximum number of Adam epochs.</p>
+
+<p>The most Adam epochs to run, a positive integer. With the <code>tolerance</code> rule most points stop earlier. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-tolerance">
+<div class="card-header"><h4><a class="anchor" href="#prop-tolerance">Tolerance</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Early-stop tolerance on |Ws(epoch) - Ws(epoch-1)|.</p>
+
+<p>Early-stop threshold: with the <code>tolerance</code> stopping rule the optimization stops when the change of <code>Ws</code> between two epochs is
+at most this value. Zero or larger. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-stopping-rule">
+<div class="card-header"><h4><a class="anchor" href="#prop-stopping-rule">Stopping Rule</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> tolerance stops early when |ΔWs| &lt;= Tolerance (upstream default); max_epochs runs the full Max Epochs budget.</p>
+
+<p>Whether the tolerance can end the optimization early.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>tolerance</code> <span class="badge badge-neutral">default</span></td><td>Stop when <code>|Ws(epoch) - Ws(epoch - 1)| &le; Tolerance</code>, or at <b>Max Epochs</b>. The upstream behaviour and the default.</td></tr><tr><td><code>max_epochs</code></td><td>Ignore the tolerance and always run the full <b>Max Epochs</b>. Useful with noisy sampling, where the change between epochs never settles.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-finite-difference-epsilon">
+<div class="card-header"><h4><a class="anchor" href="#prop-finite-difference-epsilon">Finite Difference Epsilon</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Central finite-difference step for coupling gradients.</p>
+
+<p>The step of the central finite difference used to estimate the gradient of the loss with respect to each coupling. It is a numerical step, not the
+bath energy epsilon. Positive. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-beta1">
+<div class="card-header"><h4><a class="anchor" href="#prop-beta1">Beta1</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Adam beta1.</p>
+
+<p>Adam's decay rate for the running average of the gradient, from 0 up to but excluding 1. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-beta2">
+<div class="card-header"><h4><a class="anchor" href="#prop-beta2">Beta2</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Adam beta2.</p>
+
+<p>Adam's decay rate for the running average of the squared gradient, from 0 up to but excluding 1. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-adam-epsilon">
+<div class="card-header"><h4><a class="anchor" href="#prop-adam-epsilon">Adam Epsilon</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Adam epsilon.</p>
+
+<p>Adam's small constant that prevents division by zero, positive. Not related to the bath energies. Accepts Expression Language.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+</section>
+<section class="prop-group-section" id="group-shots-and-seeds">
+<h3 class="prop-group">Shots and seeds</h3>
+<section class="card prop" id="prop-shots">
+<div class="card-header"><h4><a class="anchor" href="#prop-shots">Shots</a></h4><span class="badges"><span class="badge badge-primary">Required</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Shots per Pauli measurement group during sampled simulation or hardware optimization; ignored by exact simulation.</p>
+
+<p>Number of shots for each group of measured Pauli terms during optimization, when the evaluation is sampled (<code>noisy_shots</code>
+or a hardware workflow). A positive integer. Exact simulation ignores it. More shots reduce the statistical noise and cost more time or hardware budget.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-seed">
+<div class="card-header"><h4><a class="anchor" href="#prop-seed">Seed</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Base RNG seed for sampled simulator optimization.</p>
+
+<p>Base random seed for sampled simulator optimization. Fixing it makes sampled runs repeatable. Shown for the simulator workflows.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code> or <code>simulator_then_hardware</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-final-measurement-shots">
+<div class="card-header"><h4><a class="anchor" href="#prop-final-measurement-shots">Final Measurement Shots</a></h4><span class="badges"><span class="badge badge-primary">Required</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Shots per Pauli measurement group for the fresh final (E0, Ef) evaluation on hardware or sampled simulation.</p>
+
+<p>Shots per measurement group for the final, fresh <code>(E0, Ef)</code> evaluation, when it is sampled (hardware, or <code>noisy_shots</code>).
+Typically larger than <b>Shots</b> because it is done once per point.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-final-measurement-seed">
+<div class="card-header"><h4><a class="anchor" href="#prop-final-measurement-seed">Final Measurement Seed</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> RNG seed for the fresh final measurement in sampled simulator_only runs.</p>
+
+<p>Random seed of the final measurement in sampled <code>simulator_only</code> runs. Shown only for that workflow.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_only</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+</section>
+<section class="prop-group-section" id="group-persistence--progress-and-hardware-limits">
+<h3 class="prop-group">Persistence, progress and hardware limits</h3>
+<section class="card prop" id="prop-updates-per-step">
+<div class="card-header"><h4><a class="anchor" href="#prop-updates-per-step">Updates Per Step</a></h4><span class="badges"><span class="badge badge-primary">Required</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> automatic runs simulator optimization in one pass and steps 1 epoch per pass on hardware; or set a positive integer to emit incremental continue checkpoints during simulator optimization.</p>
+
+<p>How many optimization epochs one call of the box runs before it returns a checkpoint.</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>automatic</code></dt><dd>On a simulator the whole optimization runs in one call; on hardware one epoch per call.</dd>
+<dt><code>50</code></dt><dd>On a simulator, return a <code>continue</code> checkpoint every 50 epochs, so the live progress page updates during the run.</dd>
+</dl></div>
+<div class="alert alert-tip" role="note"><strong>Tip</strong> A positive integer makes the point travel through the progress loop many times. Leave it on automatic for the 84-point sweep.</div>
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-execution-directory">
+<div class="card-header"><h4><a class="anchor" href="#prop-execution-directory">Execution Directory</a></h4><span class="badges"><span class="badge badge-primary">Required</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Persistent directory for checkpoints, live progress and hardware job records.</p>
+
+<p>Folder where the box keeps its persistent state: a checkpoint, progress snapshot and hardware job records per run, in a folder named by the run ID. It is what lets a
+run resume after a restart. In the Docker deployment it is under the mounted reports folder.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-reports-directory">
+<div class="card-header"><h4><a class="anchor" href="#prop-reports-directory">Reports Directory</a></h4><span class="badges"><span class="badge badge-primary">Required</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Folder for live HTML progress pages; match QTMFProgressReport and QTMFReport.</p>
+
+<p>Folder for the live progress pages. Set it to the same value as the progress observer and the report box so that the pages sit next to the final report.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-resume-run-id">
+<div class="card-header"><h4><a class="anchor" href="#prop-resume-run-id">Resume Run ID</a></h4><span class="badges"><span class="badge badge-neutral">Optional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Optional run ID to resume a paused or replayed calculation with matching physics and settings.</p>
+
+<p>Optional. Set it to the ID of a paused or interrupted run to continue it from its checkpoint instead of starting again. The physics and settings must match the paused run, or the box fails with a mismatch message;
+an ID with no checkpoint is an error. Leave blank normally: the run ID is derived from the FlowFile identity.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-max-hardware-shots">
+<div class="card-header"><h4><a class="anchor" href="#prop-max-hardware-shots">Max Hardware Shots</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Hard limit on submitted hardware shots across optimization and final (E0, Ef) measurement.</p>
+
+<p>A hard budget on the shots submitted to the hardware in one run, over optimization and final measurement together. The box plans a reserve for the final measurement and refuses to submit
+beyond the budget. Protects against an accidentally expensive configuration. Shown for the hardware workflows.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-hardware-wait-timeout--s">
+<div class="card-header"><h4><a class="anchor" href="#prop-hardware-wait-timeout--s">Hardware Wait Timeout (s)</a></h4><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-success">Conditional</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Pause if a submitted hardware job remains pending beyond this wall-clock timeout across polls.</p>
+
+<p>How long, in seconds of wall-clock time across polls, a submitted hardware job may stay pending before the run is paused with the reason <code>hardware_wait_timeout</code>.
+A paused run can be resumed later. Shown for the hardware workflows.</p>
+
+<dl class="facts"><dt>Shown only when</dt><dd><a href="#prop-workflow">Workflow</a> is <code>simulator_then_hardware</code> or <code>hardware_only</code></dd><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+</section>
+</section>
+<section class="doc-section" id="relationships">
+<h2>Relationships</h2>
+<p>Thermal machine executor has 5 exits.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Relationship</th><th>When a FlowFile goes here</th><th>On the canvas</th></tr></thead><tbody><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-complete badge-success">complete</span></td><td data-label="When a FlowFile goes here">The finished result row, or a failed row (<code>status = failed</code>). The only exit that leaves the loop; goes to <em>Collect the complete grid</em> (MergeContent). Exactly one per grid point.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">11. Thermal machine executor</span> <span class="dest">→ 14. Collect the complete grid</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-continue badge-primary">continue</span></td><td data-label="When a FlowFile goes here">An accepted optimization checkpoint, or the hand-over from simulator optimization to the hardware final measurement. Goes to <em>Track execution progress</em> and back into this box.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">11. Thermal machine executor</span> <span class="dest">→ 12. Track execution progress</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-waiting badge-primary">waiting</span></td><td data-label="When a FlowFile goes here">A hardware job is queued or running. Goes to <em>Track execution progress</em> and back into this box; the box yields so that NiFi polls it about every two seconds without blocking a thread.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">11. Thermal machine executor</span> <span class="dest">→ 12. Track execution progress</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-paused badge-primary">paused</span></td><td data-label="When a FlowFile goes here">The run was paused (a pause was requested, the hardware wait timed out, or the provider status or result was unavailable). The content is a pause record with the run ID. Goes to <em>Save paused run</em>.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">11. Thermal machine executor</span> <span class="dest">→ 13. Save paused run</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-failure badge-danger">failure</span></td><td data-label="When a FlowFile goes here">Fallback when even a failed row cannot be serialized. Normal errors become failed rows on <code>complete</code>, not on this exit. Auto-terminated on the canvas.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">11. Thermal machine executor</span> <span class="dest">auto-terminated</span></div></td></tr></tbody></table></div>
+</section>
+<section class="doc-section" id="wiring">
+<h2>How it is wired</h2>
+<div class="card wire"><div class="card-header"><h3>“11. Thermal machine executor”</h3></div><div class="card-body"><div class="wmap-panel"><svg class="wmap" role="group" aria-label="Wiring of 11. Thermal machine executor" viewBox="0 0 941 168" width="100%" style="max-width:941px;height:auto"><defs><marker id="wm8" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#c0c9d6"/></marker></defs><path d="M226 56.0 C286.0 56.0 286.0 84.0 346 84.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm8)"/><path d="M226 112.0 C286.0 112.0 286.0 84.0 346 84.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm8)"/><path d="M586 84.0 C646.0 84.0 646.0 28.0 706 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm8)"/><path d="M586 84.0 C646.0 84.0 646.0 84.0 706 84.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm8)"/><path d="M586 84.0 C646.0 84.0 646.0 140.0 706 140.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm8)"/><g><rect x="346" y="64.0" width="240" height="40" rx="6" fill="#5468df"/><text x="466.0" y="88.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">11. Thermal machine executor</text><title>11. Thermal machine executor</title></g><a href="QTMFWorkOperation.html" aria-label="Open 10. Work operation"><title>10. Work operation</title><rect x="0" y="36.0" width="226" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="113.0" y="60.5" text-anchor="middle" font-size="13" fill="#32325d">10. Work operation</text></a><a href="QTMFProgressReport.html" aria-label="Open 12. Track execution progress"><title>12. Track execution progress</title><rect x="0" y="92.0" width="226" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="113.0" y="116.5" text-anchor="middle" font-size="13" fill="#32325d">12. Track execution progress</text></a><a href="QTMFProgressReport.html" aria-label="Open 12. Track execution progress"><title>12. Track execution progress</title><rect x="706" y="8.0" width="233" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="822.5" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">12. Track execution progress</text></a><g><title>13. Save paused run (NiFi)</title><rect x="706" y="64.0" width="233" height="40" rx="6" fill="#f6f9fc" stroke="#c0c9d6" stroke-dasharray="4 3"/><text x="822.5" y="82.5" text-anchor="middle" font-size="13" fill="#5f6b84">13. Save paused run</text><text x="822.5" y="96.5" text-anchor="middle" font-size="11" fill="#5f6b84">NiFi</text></g><g><title>14. Collect the complete grid (NiFi)</title><rect x="706" y="120.0" width="233" height="40" rx="6" fill="#f6f9fc" stroke="#c0c9d6" stroke-dasharray="4 3"/><text x="822.5" y="138.5" text-anchor="middle" font-size="13" fill="#5f6b84">14. Collect the complete grid</text><text x="822.5" y="152.5" text-anchor="middle" font-size="11" fill="#5f6b84">NiFi</text></g><g><rect x="255.0" y="51.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="286.0" y="64.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="255.0" y="71.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="286.0" y="84.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g><g><rect x="255.0" y="79.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="286.0" y="92.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="255.0" y="99.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="286.0" y="112.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g><g><rect x="612.0" y="37.0" width="68" height="18" rx="8" fill="#e5e8fa"/><text x="646.0" y="50.0" text-anchor="middle" font-size="11" fill="#324cdd">continue</text></g><g><rect x="615.0" y="57.0" width="62" height="18" rx="8" fill="#e5e8fa"/><text x="646.0" y="70.0" text-anchor="middle" font-size="11" fill="#324cdd">waiting</text></g><g><rect x="618.5" y="75.0" width="55" height="18" rx="8" fill="#e5e8fa"/><text x="646.0" y="88.0" text-anchor="middle" font-size="11" fill="#324cdd">paused</text></g><g><rect x="612.0" y="103.0" width="68" height="18" rx="8" fill="#d3f5e6"/><text x="646.0" y="116.0" text-anchor="middle" font-size="11" fill="#0f7a4c">complete</text></g></svg></div><p class="wire-auto muted">auto-terminated: <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> <span class="badge badge-rel badge-rel-original badge-neutral">original</span></p><div class="wire-cols"><div><h4>Receives from</h4><ul class="plain"><li><a href="QTMFWorkOperation.html">10. Work operation</a> <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → here</li><li><a href="QTMFProgressReport.html">12. Track execution progress</a> <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → here</li></ul></div><div><h4>Sends to</h4><ul class="plain"><li>here <span class="badge badge-rel badge-rel-continue badge-primary">continue</span> <span class="badge badge-rel badge-rel-waiting badge-primary">waiting</span> → <a href="QTMFProgressReport.html">12. Track execution progress</a></li><li>here <span class="badge badge-rel badge-rel-paused badge-primary">paused</span> → <a href="index.html#builtins">13. Save paused run</a> <span class="badge badge-neutral">NiFi</span></li><li>here <span class="badge badge-rel badge-rel-complete badge-success">complete</span> → <a href="index.html#builtins">14. Collect the complete grid</a> <span class="badge badge-neutral">NiFi</span></li><li class="muted">auto-terminated: <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> <span class="badge badge-rel badge-rel-original badge-neutral">original</span></li></ul></div></div></div></div>
+</section>
+<section class="doc-section" id="notes">
+<h2>Notes and tips</h2>
+
+<p><b>Sign convention.</b> <code>Ws = E_final - E_initial</code>, so a machine that extracts work has a negative <code>Ws</code>; the extracted work is <code>-Ws</code>.
+The report plots <code>Ws</code>.</p>
+<p><b>One processor instead of three.</b> State preparation, the Adam optimization and the final thermodynamics were separate boxes in earlier versions of the canvas. They are merged here so that simulators and hardware share one code path and one checkpoint format.</p>
+
+</section>
+<section class="doc-section" id="related">
+<h2>Related processors</h2>
+<ul class="related"><li><a href="QTMFProgressReport.html">Track execution progress</a> <code class="type">QTMFProgressReport</code></li><li><a href="QTMFReport.html">Write HTML, CSV and plot</a> <code class="type">QTMFReport</code></li><li><a href="QTMFBaselineCheck.html">Compare with baseline</a> <code class="type">QTMFBaselineCheck</code></li></ul>
+</section>
+<nav class="pager" aria-label="Previous and next processor"><a class="btn btn-outline" href="QTMFWorkOperation.html">← Work operation</a><a class="btn btn-outline" href="QTMFProgressReport.html">Track execution progress →</a></nav>
+<footer class="footer">Generated from the processor classes and the committed canvas by <code>tools/build_processor_docs.py</code>.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#overview">What it does</a></li><li><a href="#io">Input and output</a></li><li><a href="#properties">Properties</a><ul class="toc-sub"><li><a href="#group-workflow-and-simulator">Workflow and simulator</a><ul class="toc-sub toc-sub2"><li><a href="#prop-workflow">Workflow</a></li><li><a href="#prop-simulator-engine">Simulator Engine</a></li><li><a href="#prop-simulation-mode">Simulation Mode</a></li><li><a href="#prop-aer-method">Aer Method</a></li><li><a href="#prop-ibm-simulator-device">IBM Simulator Device</a></li></ul></li><li><a href="#group-simulator-noise">Simulator noise</a><ul class="toc-sub toc-sub2"><li><a href="#prop-noise-model">Noise Model</a></li><li><a href="#prop-1-qubit-error-rate">1-Qubit Error Rate</a></li><li><a href="#prop-2-qubit-error-rate">2-Qubit Error Rate</a></li><li><a href="#prop-t1--us">T1 (us)</a></li><li><a href="#prop-t2--us">T2 (us)</a></li><li><a href="#prop-gate-time--ns">Gate Time (ns)</a></li><li><a href="#prop-readout-error-rate">Readout Error Rate</a></li></ul></li><li><a href="#group-hardware-target-and-credentials">Hardware target and credentials</a><ul class="toc-sub toc-sub2"><li><a href="#prop-hardware-provider">Hardware Provider</a></li><li><a href="#prop-device">Device</a></li><li><a href="#prop-ibm-api-key">IBM API Key</a></li><li><a href="#prop-ibm-instance">IBM Instance</a></li><li><a href="#prop-ibm-account">IBM Account</a></li><li><a href="#prop-iqm-server-url">IQM Server URL</a></li><li><a href="#prop-iqm-token">IQM Token</a></li></ul></li><li><a href="#group-adam-optimizer">Adam optimizer</a><ul class="toc-sub toc-sub2"><li><a href="#prop-initial-parameters">Initial Parameters</a></li><li><a href="#prop-initial-parameter-seed">Initial Parameter Seed</a></li><li><a href="#prop-learning-rate">Learning Rate</a></li><li><a href="#prop-max-epochs">Max Epochs</a></li><li><a href="#prop-tolerance">Tolerance</a></li><li><a href="#prop-stopping-rule">Stopping Rule</a></li><li><a href="#prop-finite-difference-epsilon">Finite Difference Epsilon</a></li><li><a href="#prop-beta1">Beta1</a></li><li><a href="#prop-beta2">Beta2</a></li><li><a href="#prop-adam-epsilon">Adam Epsilon</a></li></ul></li><li><a href="#group-shots-and-seeds">Shots and seeds</a><ul class="toc-sub toc-sub2"><li><a href="#prop-shots">Shots</a></li><li><a href="#prop-seed">Seed</a></li><li><a href="#prop-final-measurement-shots">Final Measurement Shots</a></li><li><a href="#prop-final-measurement-seed">Final Measurement Seed</a></li></ul></li><li><a href="#group-persistence--progress-and-hardware-limits">Persistence, progress and hardware limits</a><ul class="toc-sub toc-sub2"><li><a href="#prop-updates-per-step">Updates Per Step</a></li><li><a href="#prop-execution-directory">Execution Directory</a></li><li><a href="#prop-reports-directory">Reports Directory</a></li><li><a href="#prop-resume-run-id">Resume Run ID</a></li><li><a href="#prop-max-hardware-shots">Max Hardware Shots</a></li><li><a href="#prop-hardware-wait-timeout--s">Hardware Wait Timeout (s)</a></li></ul></li></ul></li><li><a href="#relationships">Relationships</a></li><li><a href="#wiring">How it is wired</a></li><li><a href="#notes">Notes</a></li><li><a href="#related">Related</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work operation (QTMFWorkOperation) · QTMF processor library</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="qtmf-flow.html">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation" aria-current="page" class="current">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Work operation <code class="type">QTMFWorkOperation</code></h1>
+<p class="badges"><span class="badge badge-qats">Step 10</span> <span class="badge badge-neutral">version 0.2.0</span></p>
+<p class="lead">Records the Trotterized Heisenberg evolution whose couplings are optimized: its model, interaction pairs, evolution time and number of Trotter steps.</p>
+<p class="meta">On the canvas: “10. Work operation”.</p></div>
+<section class="doc-section" id="overview">
+<h2>What it does</h2>
+
+<p>Work is extracted by letting the chain evolve under a Heisenberg-type interaction for a fixed time. This box describes that
+evolution as a specification: the model class, the interaction pairs from the <em>Work topology</em> box, the evolution time and the
+number of Trotter steps (the evolution is approximated by that many slices). It validates the specification by building the
+upstream Hamiltonian with zero couplings, then stores it as JSON in <code>qtmf.work_spec</code>.</p>
+<p>Those zero couplings are only a validity check. The real coupling constants are the free parameters that Adam optimizes in
+the executor (step 11); the number of them is written to <code>qtmf.num_parameters</code>. For the canvas (<code>TrotterizedHeisenbergXX</code> on
+the chain of 4 qubits) it is 3, one per pair.</p>
+<p>The evolution time defaults to pi/2 and the Trotter steps to 4, which is what the recorded baseline uses.</p>
+
+</section>
+<section class="doc-section" id="io">
+<h2>Input and output</h2>
+<div class="io"><div class="card"><div class="card-header"><h3>Reads</h3></div><div class="card-body">
+<p>The attribute named by <b>Pairs Attribute</b> (JSON pairs written by the <em>Work topology</em> box). The content is passed through.</p>
+</div></div><div class="card"><div class="card-header"><h3>Writes</h3></div><div class="card-body">
+<p>Attributes: <code>qtmf.work_spec</code>, <code>qtmf.work_class</code> and <code>qtmf.num_parameters</code>. On error the FlowFile
+goes to <code>failure</code> with <code>qtmf.error</code> (unknown class, empty pairs, Trotter steps below 1).</p>
+</div></div></div>
+</section>
+<section class="doc-section" id="properties">
+<h2>Properties</h2>
+<p>4 properties, 4 required. Bold names are required; NiFi hides properties that do not apply to the current choices and ignores their values. The table shows the defaults and the value set on each canvas box (a highlighted row means the boxes differ).</p>
+<div class="table-wrap"><table class="table summary"><thead><tr><th>Property</th><th>Default</th><th class="lane-col">Canvas: 10. Work operation</th></tr></thead><tbody><tr><td data-label="Property"><strong><a href="#prop-work-class">Work Class</a></strong><span class="hint">dropdown · 3 options</span></td><td data-label="Default"><code>TrotterizedHeisenbergXX</code></td><td data-label="10. Work operation"><code>TrotterizedHeisenbergXX</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-pairs-attribute">Pairs Attribute</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>qtmf.work_pairs</code></td><td data-label="10. Work operation"><code>qtmf.work_pairs</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-evolution-time">Evolution Time</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>1.5707963267948966</code></td><td data-label="10. Work operation"><code>1.5707963267948966</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-trotter-steps">Trotter Steps</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>4</code></td><td data-label="10. Work operation"><code>4</code></td></tr></tbody></table></div>
+<section class="card prop" id="prop-work-class">
+<div class="card-header"><h3><a class="anchor" href="#prop-work-class">Work Class</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-info">Dropdown</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Trotterized Heisenberg work class.</p>
+
+<p>The Heisenberg model. It decides how many couplings each pair has, and so how many parameters the optimizer tunes.</p>
+
+<div class="options"><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>What it means</th></tr></thead><tbody><tr><td><code>TrotterizedHeisenbergXX</code> <span class="badge badge-neutral">default</span></td><td>XX interaction only: one coupling per pair. The recorded study uses this.</td></tr><tr><td><code>TrotterizedHeisenbergXY</code></td><td>XX and YY terms: two couplings per pair.</td></tr><tr><td><code>TrotterizedHeisenbergXYZ</code></td><td>XX, YY and ZZ terms: three couplings per pair.</td></tr></tbody></table></div></div>
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+<section class="card prop" id="prop-pairs-attribute">
+<div class="card-header"><h3><a class="anchor" href="#prop-pairs-attribute">Pairs Attribute</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Attribute holding the work pairs JSON.</p>
+
+<p>Name of the attribute that holds the interaction pairs as JSON. It must match the <b>Pairs Attribute</b> of the <em>Work topology</em> box
+(<code>qtmf.work_pairs</code>). The list must not be empty.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-evolution-time">
+<div class="card-header"><h3><a class="anchor" href="#prop-evolution-time">Evolution Time</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Evolution time of the Trotterized evolution.</p>
+
+<p>The time the chain evolves under the interaction, a number. The default is pi/2 (1.5707963267948966), the value of the
+original study.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-trotter-steps">
+<div class="card-header"><h3><a class="anchor" href="#prop-trotter-steps">Trotter Steps</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Number of Trotter steps.</p>
+
+<p>How many slices the evolution is split into (a positive integer). More steps approximate the exact evolution better and make the circuit
+deeper, which matters most on noisy simulators and real hardware. The default is 4.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+</section>
+<section class="doc-section" id="relationships">
+<h2>Relationships</h2>
+<p>Work operation has 3 exits.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Relationship</th><th>When a FlowFile goes here</th><th>On the canvas</th></tr></thead><tbody><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-success badge-success">success</span></td><td data-label="When a FlowFile goes here">The work specification was recorded. Goes to the executor (step 11) together with <code>failure</code>.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">10. Work operation</span> <span class="dest">→ 11. Thermal machine executor</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-failure badge-danger">failure</span></td><td data-label="When a FlowFile goes here">The class is unknown, the pair list is empty, a number is invalid, or the FlowFile already carried <code>qtmf.error</code>.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">10. Work operation</span> <span class="dest">→ 11. Thermal machine executor</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-original badge-neutral">original</span></td><td data-label="When a FlowFile goes here">The unmodified input FlowFile. Auto-terminated on the canvas.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">10. Work operation</span> <span class="dest">auto-terminated</span></div></td></tr></tbody></table></div>
+</section>
+<section class="doc-section" id="wiring">
+<h2>How it is wired</h2>
+<div class="card wire"><div class="card-header"><h3>“10. Work operation”</h3></div><div class="card-body"><div class="wmap-panel"><svg class="wmap" role="group" aria-label="Wiring of 10. Work operation" viewBox="0 0 773 56" width="100%" style="max-width:773px;height:auto"><defs><marker id="wm7" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#c0c9d6"/></marker></defs><path d="M141 28.0 C201.0 28.0 201.0 28.0 261 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm7)"/><path d="M425 28.0 C485.0 28.0 485.0 28.0 545 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm7)"/><g><rect x="261" y="8.0" width="164" height="40" rx="6" fill="#5468df"/><text x="343.0" y="32.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">10. Work operation</text><title>10. Work operation</title></g><a href="QTMFTopology.html" aria-label="Open 9. Work topology"><title>9. Work topology</title><rect x="0" y="8.0" width="141" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="70.5" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">9. Work topology</text></a><a href="QTMFThermalMachineExecutor.html" aria-label="Open 11. Thermal machine executor"><title>11. Thermal machine executor</title><rect x="545" y="8.0" width="226" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="658.0" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">11. Thermal machine executor</text></a><g><rect x="170.0" y="9.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="201.0" y="22.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="170.0" y="29.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="201.0" y="42.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g><g><rect x="454.0" y="9.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="485.0" y="22.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="454.0" y="29.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="485.0" y="42.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g></svg></div><p class="wire-auto muted">auto-terminated: <span class="badge badge-rel badge-rel-original badge-neutral">original</span></p><div class="wire-cols"><div><h4>Receives from</h4><ul class="plain"><li><a href="QTMFTopology.html">9. Work topology</a> <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → here</li></ul></div><div><h4>Sends to</h4><ul class="plain"><li>here <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → <a href="QTMFThermalMachineExecutor.html">11. Thermal machine executor</a></li><li class="muted">auto-terminated: <span class="badge badge-rel badge-rel-original badge-neutral">original</span></li></ul></div></div></div></div>
+</section>
+<section class="doc-section" id="related">
+<h2>Related processors</h2>
+<ul class="related"><li><a href="QTMFTopology.html">Topology</a> <code class="type">QTMFTopology</code></li><li><a href="QTMFThermalMachineExecutor.html">Thermal machine executor</a> <code class="type">QTMFThermalMachineExecutor</code></li></ul>
+</section>
+<nav class="pager" aria-label="Previous and next processor"><a class="btn btn-outline" href="QTMFHamiltonian.html">← Battery Hamiltonian</a><a class="btn btn-outline" href="QTMFThermalMachineExecutor.html">Thermal machine executor →</a></nav>
+<footer class="footer">Generated from the processor classes and the committed canvas by <code>tools/build_processor_docs.py</code>.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#overview">What it does</a></li><li><a href="#io">Input and output</a></li><li><a href="#properties">Properties</a><ul class="toc-sub"><li><a href="#prop-work-class">Work Class</a></li><li><a href="#prop-pairs-attribute">Pairs Attribute</a></li><li><a href="#prop-evolution-time">Evolution Time</a></li><li><a href="#prop-trotter-steps">Trotter Steps</a></li></ul></li><li><a href="#relationships">Relationships</a></li><li><a href="#wiring">How it is wired</a></li><li><a href="#related">Related</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>

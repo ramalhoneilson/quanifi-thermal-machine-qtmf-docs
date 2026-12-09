@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare with baseline (QTMFBaselineCheck) · QTMF processor library</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="qtmf-flow.html">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck" aria-current="page" class="current">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Compare with baseline <code class="type">QTMFBaselineCheck</code></h1>
+<p class="badges"><span class="badge badge-qats">Step 15</span> <span class="badge badge-neutral">version 0.1.0</span></p>
+<p class="lead">Compares every row of the merged grid with the recorded 84-point study and tags it as baseline match, baseline mismatch, new point or failed.</p>
+<p class="meta">On the canvas: “15. Compare with baseline”.</p></div>
+<section class="doc-section" id="overview">
+<h2>What it does</h2>
+
+<p>The first full run of the study, 84 points, is stored as data together with the complete configuration that produced it. This box
+checks a new run against it so that a code change, a different machine or a changed setting is noticed immediately instead of
+by comparing plots.</p>
+<p>It receives the whole grid as one JSON array (after the merge), annotates each row with the columns <code>baseline_verdict</code>,
+<code>baseline_ws</code>, <code>baseline_abs_diff</code>, <code>baseline_within_tolerance</code> and <code>baseline_reason</code>, and writes a summary into
+<code>baseline.*</code> attributes, among them the one-line banner that the report shows, for example
+<em>84 of 84 points reproduce the baseline (max |&Delta;Ws| = 1.0e-15); 0 new points; 0 mismatches; 0 failed</em>.</p>
+<h3>The four verdicts</h3>
+<ul>
+<li><b>baseline match</b>: the row has the same inputs as a recorded point and <code>|Ws - baseline Ws|</code> is within <b>Ws Tolerance</b>.</li>
+<li><b>baseline mismatch</b>: the same inputs but another <code>Ws</code> or status. This is a regression and makes the check fail.</li>
+<li><b>new point</b>: another grid point or any other physics, optimizer, simulator, noise or hardware setting. There is nothing to compare with, so it is not an error.</li>
+<li><b>failed</b>: the point did not compute.</li>
+</ul>
+<p>&ldquo;Same inputs&rdquo; means the grid point and every setting in the row's <code>config</code>: number of qubits, bath parameters and angle assignment, correlation class, pairs and
+angles, battery Hamiltonian, work class, pairs, evolution time and Trotter steps, initial parameters, and all optimizer values. Numbers are compared to
+12 significant digits. A settings change therefore gives new points, never mismatches.</p>
+<p>On a CPU with different floating-point behaviour the Adam stopping epoch can shift and <code>Ws</code> can move by about 1e-7. If that shows as a mismatch, raise the tolerance.
+The recorded results are never regenerated to make a comparison pass.</p>
+
+</section>
+<section class="doc-section" id="io">
+<h2>Input and output</h2>
+<div class="io"><div class="card"><div class="card-header"><h3>Reads</h3></div><div class="card-body">
+<p>The merged grid: a JSON array of result rows (or a single row), normally from <em>Collect the complete grid</em>. The recorded baseline file is read from disk and cached until it changes.</p>
+</div></div><div class="card"><div class="card-header"><h3>Writes</h3></div><div class="card-body">
+<p>Content: the same rows with the added <code>baseline_*</code> columns. Attributes: <code>baseline.file</code>, <code>baseline.sha256</code> (identifies the baseline used),
+<code>baseline.tolerance</code>, <code>baseline.points</code>, <code>baseline.checked</code>, <code>baseline.matched</code>, <code>baseline.mismatched</code>,
+<code>baseline.new</code>, <code>baseline.failed</code>, <code>baseline.max_abs_diff</code>, <code>baseline.passed</code> and <code>baseline.banner</code>.</p>
+</div></div></div>
+</section>
+<section class="doc-section" id="properties">
+<h2>Properties</h2>
+<p>2 properties, 2 required. Bold names are required; NiFi hides properties that do not apply to the current choices and ignores their values. The table shows the defaults and the value set on each canvas box (a highlighted row means the boxes differ).</p>
+<div class="table-wrap"><table class="table summary"><thead><tr><th>Property</th><th>Default</th><th class="lane-col">Canvas: 15. Compare with baseline</th></tr></thead><tbody><tr><td data-label="Property"><strong><a href="#prop-baseline-file">Baseline File</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>qtmf_baseline.json</code></td><td data-label="15. Compare with baseline"><code>qtmf_baseline.json</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-ws-tolerance">Ws Tolerance</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>1e-8</code></td><td data-label="15. Compare with baseline"><code>1e-8</code></td></tr></tbody></table></div>
+<section class="card prop" id="prop-baseline-file">
+<div class="card-header"><h3><a class="anchor" href="#prop-baseline-file">Baseline File</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Recorded baseline (JSON, schema qtmf.baseline.v1). Relative paths resolve against the processor directory.</p>
+
+<p>The recorded study as a JSON file in the schema <code>qtmf.baseline.v1</code>: 84 points plus the full configuration. A relative path is resolved against the processor's own folder; the default is the file shipped with the processors.
+A missing or unreadable file sends the FlowFile to <code>failure</code>. Point it at another file with the same schema to compare against a different recorded study.</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>qtmf_baseline.json</code></dt><dd>The default: the recorded 84-point study.</dd>
+</dl></div>
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-ws-tolerance">
+<div class="card-header"><h3><a class="anchor" href="#prop-ws-tolerance">Ws Tolerance</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Absolute tolerance on |Ws - baseline Ws|.</p>
+
+<p>The largest <code>|Ws - baseline Ws|</code> that still counts as a match, a finite positive number. The default <code>1e-8</code> is far above the observed agreement (about 1e-15 on the same machine) and below the small differences seen between CPUs.</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>1e-8</code></dt><dd>The default.</dd>
+<dt><code>1e-6</code></dt><dd>A looser tolerance for a machine on which the Adam stopping epoch shifts.</dd>
+</dl></div>
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+</section>
+<section class="doc-section" id="relationships">
+<h2>Relationships</h2>
+<p>Compare with baseline has 3 exits.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Relationship</th><th>When a FlowFile goes here</th><th>On the canvas</th></tr></thead><tbody><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-success badge-success">success</span></td><td data-label="When a FlowFile goes here">The rows were annotated. Goes to <em>Write HTML, CSV and plot</em>. Note that a mismatch or a failed row is a verdict in the data, not a processor failure: the report is still written.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">15. Compare with baseline</span> <span class="dest">→ 16. Write HTML, CSV and plot</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-failure badge-danger">failure</span></td><td data-label="When a FlowFile goes here">The content is not a JSON array of rows, the tolerance is invalid, or the baseline file cannot be read. The message is in <code>qtmf.error</code>. Auto-terminated on the canvas.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">15. Compare with baseline</span> <span class="dest">auto-terminated</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-original badge-neutral">original</span></td><td data-label="When a FlowFile goes here">The unmodified input FlowFile. Auto-terminated on the canvas.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">15. Compare with baseline</span> <span class="dest">auto-terminated</span></div></td></tr></tbody></table></div>
+</section>
+<section class="doc-section" id="wiring">
+<h2>How it is wired</h2>
+<div class="card wire"><div class="card-header"><h3>“15. Compare with baseline”</h3></div><div class="card-body"><div class="wmap-panel"><svg class="wmap" role="group" aria-label="Wiring of 15. Compare with baseline" viewBox="0 0 919 56" width="100%" style="max-width:919px;height:auto"><defs><marker id="wm10" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#c0c9d6"/></marker></defs><path d="M233 28.0 C293.0 28.0 293.0 28.0 353 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm10)"/><path d="M571 28.0 C631.0 28.0 631.0 28.0 691 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm10)"/><g><rect x="353" y="8.0" width="218" height="40" rx="6" fill="#5468df"/><text x="462.0" y="32.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">15. Compare with baseline</text><title>15. Compare with baseline</title></g><g><title>14. Collect the complete grid (NiFi)</title><rect x="0" y="8.0" width="233" height="40" rx="6" fill="#f6f9fc" stroke="#c0c9d6" stroke-dasharray="4 3"/><text x="116.5" y="26.5" text-anchor="middle" font-size="13" fill="#5f6b84">14. Collect the complete grid</text><text x="116.5" y="40.5" text-anchor="middle" font-size="11" fill="#5f6b84">NiFi</text></g><a href="QTMFReport.html" aria-label="Open 16. Write HTML, CSV and plot"><title>16. Write HTML, CSV and plot</title><rect x="691" y="8.0" width="226" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="804.0" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">16. Write HTML, CSV and plot</text></a><g><rect x="265.5" y="19.0" width="55" height="18" rx="8" fill="#e5e8fa"/><text x="293.0" y="32.0" text-anchor="middle" font-size="11" fill="#324cdd">merged</text></g><g><rect x="600.0" y="19.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="631.0" y="32.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g></svg></div><p class="wire-auto muted">auto-terminated: <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> <span class="badge badge-rel badge-rel-original badge-neutral">original</span></p><div class="wire-cols"><div><h4>Receives from</h4><ul class="plain"><li><a href="index.html#builtins">14. Collect the complete grid</a> <span class="badge badge-neutral">NiFi</span> <span class="badge badge-rel badge-rel-merged badge-primary">merged</span> → here</li></ul></div><div><h4>Sends to</h4><ul class="plain"><li>here <span class="badge badge-rel badge-rel-success badge-success">success</span> → <a href="QTMFReport.html">16. Write HTML, CSV and plot</a></li><li class="muted">auto-terminated: <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> <span class="badge badge-rel badge-rel-original badge-neutral">original</span></li></ul></div></div></div></div>
+</section>
+<section class="doc-section" id="related">
+<h2>Related processors</h2>
+<ul class="related"><li><a href="QTMFReport.html">Write HTML, CSV and plot</a> <code class="type">QTMFReport</code></li><li><a href="QTMFThermalMachineExecutor.html">Thermal machine executor</a> <code class="type">QTMFThermalMachineExecutor</code></li></ul>
+</section>
+<nav class="pager" aria-label="Previous and next processor"><a class="btn btn-outline" href="QTMFProgressReport.html">← Track execution progress</a><a class="btn btn-outline" href="QTMFReport.html">Write HTML, CSV and plot →</a></nav>
+<footer class="footer">Generated from the processor classes and the committed canvas by <code>tools/build_processor_docs.py</code>.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#overview">What it does</a></li><li><a href="#io">Input and output</a></li><li><a href="#properties">Properties</a><ul class="toc-sub"><li><a href="#prop-baseline-file">Baseline File</a></li><li><a href="#prop-ws-tolerance">Ws Tolerance</a></li></ul></li><li><a href="#relationships">Relationships</a></li><li><a href="#wiring">How it is wired</a></li><li><a href="#related">Related</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>

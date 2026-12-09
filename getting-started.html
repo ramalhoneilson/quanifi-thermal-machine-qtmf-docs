@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · QTMF documentation</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html" aria-current="page" class="current">Getting started</a></li><li><a href="qtmf-flow.html">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Getting started</h1>
+<p class="lead">This page is adapted from the README of the code repository: what the setup script does, how to run the local demo, how to start NiFi in Docker and how to run and read a study.</p>
+</div>
+<section class="doc-section guide-section" id="quick-start-one-command">
+<h2>Quick start (one command)</h2>
+<div class="alert alert-tip" role="note"><strong>Note</strong> The code repository of this study is private while the study is in progress. The setup steps below need access to it; ask the authors for access.</div>
+
+<p>Start with <a href="https://git-scm.com/downloads">Git</a> installed and an internet connection.
+You do not need to install Python or activate a virtual environment. The setup script
+installs <strong>uv 0.11.11</strong> with its <a href="https://docs.astral.sh/uv/getting-started/installation/">official installer</a>
+if uv is missing, downloads Python 3.12, fetches the pinned framework and installs
+the locked dependencies. It then runs a three-point experiment and checks the results.
+An existing uv installation is reused. Installation uses your user account, without administrator access.</p>
+<p><strong>First run, without Docker</strong> (recommended for a beginner):</p>
+<p>macOS and Linux, in Terminal:</p>
+<pre tabindex="0"><code class="language-sh">git clone https://github.com/ramalhoneilson/quanifi-thermal-machine-qtmf.git
+cd quanifi-thermal-machine-qtmf
+./setup.sh
+</code></pre>
+<p>Windows, in PowerShell:</p>
+<pre tabindex="0"><code class="language-powershell">git clone https://github.com/ramalhoneilson/quanifi-thermal-machine-qtmf.git
+cd quanifi-thermal-machine-qtmf
+.\setup.cmd
+</code></pre>
+<p>If the repository is already on your computer, open a terminal in its folder and run
+just the setup command. On macOS/Linux you need <code>curl</code> or <code>wget</code> to download uv;
+the script tells you if neither is available. If setup installs uv, open a new
+terminal afterwards before using <code>uv</code> or the optional <code>just</code> shortcuts directly.</p>
+<p><strong>Success looks like:</strong> the demo prints <code>passed - report in ...</code> and setup ends with
+<code>Setup finished OK</code>. This checks the calculation locally; it does not start NiFi.
+If a prerequisite is missing, follow the printed fix and rerun the same command.
+The first run downloads Python and scientific packages; later runs reuse them.</p>
+<p><strong>To see and run the visual NiFi flow</strong>, install and start
+<a href="https://docs.docker.com/get-started/get-docker/">Docker</a>, then run:</p>
+<pre tabindex="0"><code class="language-sh">./setup.sh --deploy
+</code></pre>
+<p>On Windows use <code>.\setup.cmd --deploy</code>. This also works as your first setup command.
+It builds the image, starts NiFi and verifies the live demo. At the end, open
+<strong>https://localhost:8452/nifi/</strong> and sign in with user <code>admin</code>, password
+<code>quanifisenha</code> (unless you set <code>THERMAL_NIFI_PASSWORD</code>). Open the process group
+<strong>"Thermal machine — original OOP framework (PennyLane/QuTiP)"</strong>. Accept the local
+self-signed certificate warning. Reports are at <strong>http://localhost:8454/thermal-machine-qtmf/</strong>.</p>
+<p>(<code>setup.cmd</code> calls <code>setup.ps1</code> with the execution policy bypassed for that one call.
+In <code>cmd.exe</code> use <code>setup.cmd</code>.)</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Measured (Apple Silicon Mac, warm Docker cache)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setup</code></td>
+<td>install uv if missing, check prerequisites, fetch framework, <code>uv sync --locked --extra dev</code>, local demo; no Docker checks</td>
+<td>about 7 s with dependencies already installed; the first run takes longer</td>
+</tr>
+<tr>
+<td><code>setup --skip-docker</code></td>
+<td>compatibility spelling for the default local setup</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>setup --deploy</code></td>
+<td>the above, then <code>deploy.py</code> and the live <code>run_simple.py demo</code></td>
+<td>about 66 s (image layers cached); the first build is the 5 to 15 minutes described in step 5 below</td>
+</tr>
+<tr>
+<td><code>setup --sync</code></td>
+<td>copy the study processors into the running container and restart NiFi, no image rebuild</td>
+<td>about 35 s (mostly the NiFi restart)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The script is safe to re-run. At the end of <code>--deploy</code> it prints the NiFi URL and the login: user <code>admin</code>, password <code>quanifisenha</code>. If you cloned without <code>--recurse-submodules</code>
+or copied the folder without <code>.git</code>, the script fetches the framework itself (<code>git submodule update --init</code>, or a clone of
+tag <code>v0.2.1</code> when there is no git checkout) and warns if it is not at the commit this repository pins.</p>
+<h3 id="task-shortcuts-with-just-optional">Task shortcuts with just (optional)</h3>
+<p><a href="https://just.systems/man/en/">just</a> runs the commands in the repository's <code>justfile</code>.
+Setup works without it. Install just using your package manager, for example
+<code>brew install just</code> on macOS or <code>winget install --id Casey.Just --exact</code> on Windows;
+for Linux see the <a href="https://just.systems/man/en/packages.html">package instructions</a>.
+Then, from this repository's folder, run <code>just</code> to list the tasks.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>just setup</code></td>
+<td>Beginner setup and local demo, without Docker</td>
+</tr>
+<tr>
+<td><code>just deploy</code></td>
+<td>Setup, build/start NiFi and verify the live demo</td>
+</tr>
+<tr>
+<td><code>just demo</code> / <code>just full</code></td>
+<td>Run the three-point demo / 84-point sweep locally</td>
+</tr>
+<tr>
+<td><code>just run</code> / <code>just run full</code></td>
+<td>Run the demo / full sweep in the deployed NiFi</td>
+</tr>
+<tr>
+<td><code>just test-fast</code> / <code>just test</code></td>
+<td>Run tests excluding slow checks / all tests</td>
+</tr>
+<tr>
+<td><code>just sync</code></td>
+<td>Copy processor source edits into NiFi and restart it</td>
+</tr>
+<tr>
+<td><code>just status</code> / <code>just logs</code></td>
+<td>Inspect the deployed containers / follow their logs</td>
+</tr>
+<tr>
+<td><code>just stop</code> / <code>just start</code></td>
+<td>Stop / resume the deployment, retaining flow and reports</td>
+</tr>
+<tr>
+<td><code>just canvas</code></td>
+<td>Regenerate the canvas from its builder</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <code>just start</code> to resume an existing deployment. <code>just deploy</code> rebuilds and
+replaces the canvas with the repository version, backing up the previous flow.
+For custom grids and parameter overrides, use <code>run_simple.py</code> as described below.</p>
+<h3 id="windows-notes">Windows notes</h3>
+<ul>
+<li>
+<p>Install <strong>Docker Desktop</strong> with the <strong>WSL 2 backend</strong> and <strong>Linux containers</strong> (the default). Give it at least 6 GB of memory
+    (Docker Desktop Settings, Resources; with WSL 2 set <code>memory=6GB</code> under <code>[wsl2]</code> in <code>%UserProfile%\.wslconfig</code>, then <code>wsl --shutdown</code>).</p>
+</li>
+<li>
+<p><strong>Line endings.</strong> <code>.gitattributes</code> keeps LF in the working tree on every OS, so <code>core.autocrlf=true</code> does not put CRLF into files that are
+    copied into the Linux image. Only <code>*.cmd</code> and <code>*.ps1</code> are CRLF.</p>
+</li>
+<li>
+<p><strong>Long paths.</strong> If a clone or build fails with a path-too-long error, run <code>git config --global core.longpaths true</code> and
+    clone again, preferably into a short folder such as <code>C:\src</code>.</p>
+</li>
+<li>
+<p><strong>Password.</strong> Fixed: <code>quanifisenha</code> (override with the environment variable <code>THERMAL_NIFI_PASSWORD</code> before deploying; NiFi needs at least 12 characters).</p>
+</li>
+<li>
+<p>Setup installs uv automatically if needed. If you prefer to install it yourself,
+    use the <a href="https://docs.astral.sh/uv/getting-started/installation/">uv installation guide</a>.</p>
+</li>
+<li>
+<p>The just tasks use <code>cmd.exe</code> on Windows, so a separate Unix shell is not needed.</p>
+</li>
+<li>CI runs setup and the tests on <code>windows-latest</code>; the Docker part is not tested on Windows in CI.</li>
+</ul>
+</section>
+<section class="doc-section guide-section" id="manual-setup-what-the-script-does">
+<h2>Manual setup (what the script does)</h2>
+<p>Follow the steps in order. They were verified from a fresh clone on macOS (Apple Silicon, Docker Desktop 29,
+about 7.7 GB given to Docker) with no local copy of the base image.</p>
+<h3 id="1-prerequisites">1. Prerequisites</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>Need</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker</td>
+<td>Docker Desktop or Docker Engine with the Compose plugin (<code>docker compose</code>). Linux amd64 and arm64 (Apple Silicon) both work: the base image is multi-arch. Give Docker <strong>at least 6 GB of memory</strong>; the running NiFi used about 2 GB, and the 84-point sweep runs several Python processes.</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>About 10 GB free. The study image is about 5.3 GB (it contains the base image and the pre-installed PennyLane/QuTiP environments).</td>
+</tr>
+<tr>
+<td><a href="https://docs.astral.sh/uv/">uv</a></td>
+<td>Installs the pinned Python 3.12 and the locked dependencies; no separate Python install is needed.</td>
+</tr>
+<tr>
+<td>git</td>
+<td>With access to github.com (the framework is a submodule).</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>The first build downloads the base image from <code>ghcr.io</code> (public, no login) and the Python wheels.</td>
+</tr>
+<tr>
+<td>Free ports</td>
+<td><code>8452</code> (NiFi) and <code>8454</code> (report viewer), both bound to <code>127.0.0.1</code> only.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-clone-with-submodules">2. Clone with submodules</h3>
+<pre tabindex="0"><code class="language-sh">git clone --recurse-submodules https://github.com/ramalhoneilson/quanifi-thermal-machine-qtmf.git
+cd quanifi-thermal-machine-qtmf
+</code></pre>
+<p>If you cloned without <code>--recurse-submodules</code>, run <code>git submodule update --init</code>. The <code>framework</code> submodule
+(<a href="https://github.com/saeg/quanifi">saeg/quanifi</a>, tag <code>v0.2.1</code>) is pinned; do not update it when reproducing a recorded run.</p>
+<h3 id="3-install-the-python-dependencies">3. Install the Python dependencies</h3>
+<pre tabindex="0"><code class="language-sh">uv sync --locked --extra dev
+</code></pre>
+<h3 id="4-optional-sanity-check-without-docker">4. Optional: sanity check without Docker</h3>
+<p>Runs the committed canvas in-process (no NiFi) for three grid points and compares with the recorded 84-point results.
+It takes seconds (about 6 s measured) and ends with <code>passed</code>. Matplotlib may print harmless <code>findfont</code> warnings.</p>
+<pre tabindex="0"><code class="language-sh">uv run --locked python experiments/thermal_machine_qtmf/run_canvas_headless.py demo
+</code></pre>
+<p>It also checks the in-flow baseline verdict (<code>3 of 3 points reproduce the baseline</code>).</p>
+<h3 id="5-build-and-start-nifi">5. Build and start NiFi</h3>
+<pre tabindex="0"><code class="language-sh">uv run --locked python experiments/thermal_machine/deploy.py
+</code></pre>
+<p>This one command, step by step:</p>
+<ol>
+<li>writes the login password (fixed <code>quanifisenha</code>, or <code>THERMAL_NIFI_PASSWORD</code> from your environment; it replaces any older random value) and a random NiFi key (kept on later runs) into the gitignored <code>experiments/out/thermal_machine/.env</code>;</li>
+<li>stages the processors (the pinned framework's <code>nifi_extensions</code> plus this repository's <code>QTMF*</code> processors) and the stopped canvas into <code>experiments/out/thermal_machine/build-qtmf-2026-11-18/</code>;</li>
+<li>builds the Docker image <code>quanifi-thermal-machine:qtmf-2026-11-18</code> on top of the published <code>ghcr.io/saeg/quanifi-nifi:0.2.1</code> (pulled automatically, pinned by digest) and pre-installs the Python environments;</li>
+<li>starts the Compose project <code>thermal-machine</code>: container <code>quanifi-thermal-machine</code> (NiFi, https://localhost:8452) and <code>quanifi-thermal-reports</code> (report viewer, http://localhost:8454). Existing flow state is first saved to <code>experiments/out/thermal_machine/deployment-backups/</code>.</li>
+</ol>
+<p>Measured time on a fast connection: the build took under 2 minutes (base image pull about 40 s, Python environments about 45 s);
+expect 5 to 15 minutes on a slow one. The command ends with <code>Deployed canvas: ...</code> and the two URLs. NiFi then needs
+<strong>about 40 seconds more</strong> to start; the script in step 7 waits for it automatically.</p>
+<p>The default base image is <code>ghcr.io/saeg/quanifi-nifi:0.2.1</code>. To use another one, build the base image from the framework submodule as described in the README of the code repository.</p>
+<h3 id="6-open-nifi-and-log-in">6. Open NiFi and log in</h3>
+<p>Open <strong>https://localhost:8452/nifi/</strong>.</p>
+<ul>
+<li>The browser warns about a self-signed certificate: choose Advanced, then proceed to localhost.</li>
+<li>
+<p>User: <code>admin</code>, password: <code>quanifisenha</code>. A fixed password is acceptable because both ports are bound to <code>127.0.0.1</code> only (not reachable from the network). To use another one, set <code>THERMAL_NIFI_PASSWORD</code> (at least 12 characters) before running <code>deploy.py</code>.</p>
+</li>
+<li>
+<p>Open the process group <strong>"Thermal machine — original OOP framework (PennyLane/QuTiP)"</strong> (double-click it). It holds the 16 processors above.</p>
+</li>
+<li>Right after a start the Python processors can show as invalid for up to a minute while their environments load; wait and refresh.</li>
+</ul>
+<h3 id="7-run-the-experiment">7. Run the experiment</h3>
+<p><strong>a) With the script</strong> (starts the processors, sets the grid, triggers step 1, waits for the report, checks the values):</p>
+<pre tabindex="0"><code class="language-sh">uv run --locked python experiments/thermal_machine/run_simple.py demo
+</code></pre>
+<p>It takes 15 seconds of computation (plus up to a minute of waiting for NiFi on a fresh start) and prints
+<code>"passed": true</code> and the report URL. The demo grid is <code>beta_B = 1.5</code> with three <code>epsilon_B</code> values: 0.1, 0.8 and 1.5.</p>
+<p>Modes: <code>demo</code> (3 points), <code>point</code> (1 point), <code>full</code> (84 points) and <code>custom</code> (<code>--grid</code>, see section 9b). <code>--set "STEP:Property=value"</code> changes a property for one run and restores it afterwards.</p>
+<p><strong>b) By hand in the NiFi UI</strong> (what the script does):</p>
+<ol>
+<li>
+<p>Inside the process group, select every processor <strong>except</strong> <code>1. Run experiment — Run Once</code> and start them (Operate panel, Start).
+    Python processors must be valid (no warning icon) first.</p>
+</li>
+<li>
+<p>Right-click <code>1. Run experiment — Run Once</code>, choose <strong>Run Once</strong>. Keep that processor stopped otherwise; it is a
+    GenerateFlowFile that produces one empty FlowFile per run.</p>
+</li>
+<li>
+<p>Watch the queue counts on the connections fill and drain. The first point is slow while the Python processes import
+    PennyLane and QuTiP. When step 14 (MergeContent) has emitted the whole grid, step 15 compares each point with the baseline and step 16 writes the report.</p>
+</li>
+<li>
+<p>Problems show as bulletins (the bell and the red marks on processors). A failed point does not stop the flow: it is
+    reported as a <code>status=failed</code> row.</p>
+</li>
+</ol>
+<h3 id="8-open-the-report">8. Open the report</h3>
+<ul>
+<li>Latest run: <strong>http://localhost:8454/thermal-machine-qtmf/</strong> (<code>index.html</code> always shows the most recent report); a run is <code>&lt;Grid Name&gt;.html</code> (plus <code>.csv</code>, <code>.json</code>, <code>.png</code>). Reusing a Grid Name overwrites that report; <code>run_simple.py</code> always appends a UTC timestamp, so script runs never overwrite.</li>
+<li>The same files are on the host in <code>experiments/out/thermal_machine/reports/thermal-machine-qtmf/</code>.</li>
+<li>The HTML shows a compact work/convergence table and expandable energy/baseline
+    details. Tables scroll within the report on narrow screens. Displayed values are
+    rounded with readable subscripts and exponents; hover shows the stored value,
+    and CSV/JSON retain full precision.</li>
+</ul>
+<h3 id="9-change-the-grid-run-the-full-sweep">9. Change the grid, run the full sweep</h3>
+<ul>
+<li>
+<p>Script: <code>uv run --locked python experiments/thermal_machine/run_simple.py full</code> runs the 84-point sweep
+    (<code>epsilon_B</code> = 0.1 to 1.5 in 21 steps, <code>beta_B</code> = 1.1, 1.25, 1.5, 2.0). Measured: <strong>about 1.5 minutes</strong> on a laptop
+    (84 of 84 points passed). It refuses to start while a previous run is still queued.</p>
+</li>
+<li>
+<p>In the UI: stop <code>2. Parameter grid</code>, open its properties, set <strong>Grid JSON</strong> and <strong>Grid Name</strong> (the Grid Name is the report file name; letters, digits, <code>.</code>, <code>_</code>, <code>-</code>), apply, then start it again and Run Once step 1.
+    Each axis is a list of numbers or a linspace, for example:</p>
+<pre tabindex="0"><code>{"epsilon_b": {"linspace": [0.1, 1.5, 21]}, "beta_b": [1.1, 1.25, 1.5, 2.0]}
+</code></pre>
+</li>
+<li>
+<p>Grid JSON takes exactly the axes <code>epsilon_b</code> and <code>beta_b</code> (anything else is rejected with a message).</p>
+</li>
+<li>
+<p>Physics, simulator and hardware execution settings (qubits, Trotter steps, Adam learning rate and tolerance, work model, simulator engine, noise model, <code>simulator_then_hardware</code> on IBM Quantum or IQM Resonance) are properties of steps 5 to 11. The
+    reference values above assume the defaults (<code>Workflow = simulator_only</code>, <code>Simulator Engine = automatic</code>, <code>Simulation Mode = ideal_exact</code>). Details: <a href="qtmf-flow.html">flow guide</a> and <a href="simulators-and-hardware.html">simulators and hardware</a>.</p>
+</li>
+<li>
+<p>Changes made in the UI live in the NiFi volume. Running <code>deploy.py</code> again replaces the flow with the committed canvas
+    (the old one is backed up in <code>deployment-backups/</code>).</p>
+</li>
+</ul>
+<h3 id="9b-running-your-own-grid-baseline-verdicts">9b. Running your own grid: baseline verdicts</h3>
+<p>Every report starts with a banner such as <code>84 of 84 points reproduce the baseline (max |ΔWs| = 1.0e-15); 0 new points;
+0 mismatches; 0 failed</code>. Step 15 (<code>QTMFBaselineCheck</code>) compares each point with the recorded 84-point study
+(<code>experiment_extensions/qtmf_baseline.json</code>) and tags it with one verdict:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseline match</code></td>
+<td>same inputs as the recorded study and Ws within the tolerance</td>
+</tr>
+<tr>
+<td><code>baseline mismatch</code></td>
+<td>same inputs, but Ws or the status differs: a regression</td>
+</tr>
+<tr>
+<td><code>new point</code></td>
+<td>off the baseline grid, or any physics or optimizer setting differs: nothing to compare with</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>the point did not compute</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Same inputs" means the grid point (<code>epsilon_B</code>, <code>beta_B</code>) and every one of these settings: <code>num_qubits</code>, <code>epsilon_a</code>,
+<code>beta_a</code>, <code>bath_angle_assignment</code>, <code>correlation_class</code>, <code>correlation_pairs</code>, <code>correlation_angles</code> (bath populations or explicit),
+<code>hamiltonian</code> (battery or custom), <code>work_class</code>, <code>work_pairs</code>, <code>evolution_time</code>, <code>trotter_steps</code>, <code>initial_parameters</code>,
+<code>learning_rate</code>, <code>max_epochs</code>, <code>tolerance</code>, <code>finite_difference_epsilon</code>, <code>beta1</code>, <code>beta2</code>, <code>adam_epsilon</code>. Numbers are
+compared to 12 significant digits. So entering the same inputs gives the baseline result, and changing any setting (steps 5 to 12)
+or the grid gives a new experiment whose points are reported as <code>new point</code> with the differing settings in the note.</p>
+<p>In the UI: set <strong>Grid Name</strong> and <strong>Grid JSON</strong> on step 2 (axes <code>epsilon_b</code> and <code>beta_b</code> only), change any properties of steps 5 to 12,
+Run Once on step 1, then open <code>&lt;Grid Name&gt;.html</code>. <strong>Ws Tolerance</strong> (default <code>1e-8</code>) is a property of step 15. On other CPUs the Adam
+stopping epoch could shift and Ws could move by about 1e-7: if that shows as a mismatch, raise the tolerance.</p>
+<p>With the script:</p>
+<pre tabindex="0"><code class="language-sh">uv run --locked python experiments/thermal_machine/run_simple.py custom --grid '{&quot;epsilon_b&quot;:[0.1,0.15,0.8],&quot;beta_b&quot;:[1.5,3.0]}' --name mix
+uv run --locked python experiments/thermal_machine/run_simple.py demo --set &quot;11:Learning Rate=0.01&quot;
+</code></pre>
+<p>In PowerShell, put the JSON in a <code>.json</code> file and pass its path to <code>--grid</code>. The exit code is non-zero on any mismatch or failed point
+(and, for <code>demo</code>, <code>point</code> and <code>full</code> without <code>--set</code>, unless every point matches). To use another recorded study as the baseline,
+regenerate the file with <code>uv run --locked python experiments/thermal_machine_qtmf/build_baseline.py</code> or point <strong>Baseline File</strong>
+at a file with the same schema.</p>
+<h3 id="10-stop-start-tear-down-redeploy">10. Stop, start, tear down, redeploy</h3>
+<p>Define the Compose command once (run from the repository root; it uses the project, env file and compose file that <code>deploy.py</code> uses):</p>
+<pre tabindex="0"><code class="language-sh">dc() { docker compose -p thermal-machine --env-file experiments/out/thermal_machine/.env -f experiments/thermal_machine/docker/compose.yaml &quot;$@&quot;; }
+</code></pre>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stop (keeps everything)</td>
+<td><code>dc stop</code></td>
+</tr>
+<tr>
+<td>Start again</td>
+<td><code>dc start</code>, then run step 7a (it restarts the processors; processors do not auto-start)</td>
+</tr>
+<tr>
+<td>Remove the containers (keeps the NiFi volume and reports)</td>
+<td><code>dc down</code>; bring them back with <code>dc up -d</code></td>
+</tr>
+<tr>
+<td>Remove everything including NiFi configuration</td>
+<td><code>dc down -v</code> (reports in <code>experiments/out/thermal_machine/reports/</code> stay on disk)</td>
+</tr>
+<tr>
+<td>Redeploy after changing code or pulling updates</td>
+<td><code>uv run --locked python experiments/thermal_machine/deploy.py</code></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><code>docker logs quanifi-thermal-machine</code> (also <code>docker logs quanifi-thermal-reports</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only the project <code>thermal-machine</code> and the two containers above are touched; other Docker projects are not.</p>
+</section>
+<section class="doc-section guide-section" id="troubleshooting">
+<h2>Troubleshooting</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>port is already allocated</code> on 8452 or 8454</td>
+<td>Another program uses the port. Stop it, or stop an older copy with <code>dc down</code>.</td>
+</tr>
+<tr>
+<td>Processors invalid or <code>run_simple.py</code> waits, right after start</td>
+<td>The Python environments are loading (up to about a minute). Wait; <code>run_simple.py</code> retries for 5 minutes.</td>
+</tr>
+<tr>
+<td><code>NiFi did not become healthy</code></td>
+<td>See <code>docker logs quanifi-thermal-machine</code>; usually too little Docker memory. Raise it to 6 GB or more and run <code>dc start</code>.</td>
+</tr>
+<tr>
+<td>Container killed or very slow</td>
+<td>Docker memory. Increase it in Docker Desktop, Settings, Resources.</td>
+</tr>
+<tr>
+<td><code>Grid JSON must have exactly the axes epsilon_b and beta_b</code></td>
+<td>The grid only sweeps those two axes. Change other settings in the properties of steps 5 to 12.</td>
+</tr>
+<tr>
+<td><code>baseline mismatch</code> in a report</td>
+<td>A point with the baseline's inputs gave another Ws or status. Read the note column; if it is only a tiny difference on other hardware, raise <strong>Ws Tolerance</strong> on step 15.</td>
+</tr>
+<tr>
+<td><code>A previous run still has queued data</code></td>
+<td>Wait for it, or empty the queues in the UI, then rerun.</td>
+</tr>
+<tr>
+<td>Apple Silicon</td>
+<td>Supported natively (the base and study images are arm64); no emulation or extra flags are needed.</td>
+</tr>
+<tr>
+<td><code>docker pull</code> or the build cannot reach <code>ghcr.io</code></td>
+<td>Check the network or proxy; the image is public and needs no login.</td>
+</tr>
+<tr>
+<td><code>Invalid framework checkout</code> (or <code>framework/</code> empty, or the build misses files)</td>
+<td>The framework submodule was not fetched. Run <code>./setup.sh</code> (macOS/Linux) or <code>setup.cmd</code> (Windows), or <code>git submodule update --init</code>.</td>
+</tr>
+<tr>
+<td>Login fails (<code>admin</code> / <code>quanifisenha</code>)</td>
+<td>The container was started from an older deploy with a random password. Redeploy (<code>setup --deploy</code> or <code>deploy.py</code>); it rewrites <code>.env</code> with the fixed password and recreates the container. If you set <code>THERMAL_NIFI_PASSWORD</code>, use that value.</td>
+</tr>
+<tr>
+<td>Where are errors?</td>
+<td>NiFi bulletins (bell icon, or the process group's bulletin board), the <code>qtmf.error</code> attribute of queued FlowFiles (List queue), and the container log.</td>
+</tr>
+<tr>
+<td>Start completely over</td>
+<td><code>dc down -v</code>, delete <code>experiments/out/</code>, then step 5.</td>
+</tr>
+</tbody>
+</table></div></section>
+<footer class="footer">Generated from <code>README.md</code> by <code>tools/build_public_docs.py</code>. The text differs from the Markdown only where it pointed into the private code repository.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#quick-start-one-command">Quick start (one command)</a><ul class="toc-sub"><li><a href="#task-shortcuts-with-just-optional">Task shortcuts with just (optional)</a></li><li><a href="#windows-notes">Windows notes</a></li></ul></li><li><a href="#manual-setup-what-the-script-does">Manual setup (what the script does)</a><ul class="toc-sub"><li><a href="#1-prerequisites">1. Prerequisites</a></li><li><a href="#2-clone-with-submodules">2. Clone with submodules</a></li><li><a href="#3-install-the-python-dependencies">3. Install the Python dependencies</a></li><li><a href="#4-optional-sanity-check-without-docker">4. Optional: sanity check without Docker</a></li><li><a href="#5-build-and-start-nifi">5. Build and start NiFi</a></li><li><a href="#6-open-nifi-and-log-in">6. Open NiFi and log in</a></li><li><a href="#7-run-the-experiment">7. Run the experiment</a></li><li><a href="#8-open-the-report">8. Open the report</a></li><li><a href="#9-change-the-grid-run-the-full-sweep">9. Change the grid, run the full sweep</a></li><li><a href="#9b-running-your-own-grid-baseline-verdicts">9b. Running your own grid: baseline verdicts</a></li><li><a href="#10-stop-start-tear-down-redeploy">10. Stop, start, tear down, redeploy</a></li></ul></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>

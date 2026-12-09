@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Hamiltonian (QTMFHamiltonian) · QTMF processor library</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="qtmf-flow.html">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian" aria-current="page" class="current">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Battery Hamiltonian <code class="type">QTMFHamiltonian</code></h1>
+<p class="badges"><span class="badge badge-qats">Step 8</span> <span class="badge badge-neutral">version 0.2.0</span></p>
+<p class="lead">Builds the battery Hamiltonian H_AB on the internal qubits and stores the exact matrix in a FlowFile attribute.</p>
+<p class="meta">On the canvas: “8. Battery Hamiltonian H_AB”.</p></div>
+<section class="doc-section" id="overview">
+<h2>What it does</h2>
+
+<p>Work is measured as the change of the battery's energy, so the executor needs the battery's Hamiltonian
+<code>H_AB</code>. The battery is the set of <code>N - 2</code> internal qubits (everything except the two bath qubits). Each
+internal qubit has the single-qubit Hamiltonian <code>-(epsilon / 2) sigma_z</code>; the many-body <code>H_AB</code> is their sum, each
+acting on its own qubit. For <code>N = 4</code> it is a 4x4 matrix.</p>
+<p>The energies are assigned half and half along the chain: the first half of the qubits use <b>Epsilon A</b>, the second half <b>Epsilon B</b>, and the
+two bath qubits at the ends are then dropped. For <code>N = 4</code> the battery therefore has one qubit with
+<code>epsilon_A</code> and one with <code>epsilon_B</code>. With an odd number of qubits the half-and-half split does not give
+<code>N - 2</code> energies and the box fails, so use an even <code>N</code>.</p>
+<p>The matrix is stored exactly: a JSON document with the complex matrix as a base64-encoded NumPy array
+(<code>allow_pickle</code> is never used) and the QuTiP dimensions. The executor reads it back and, to obtain the observable on the whole system,
+tensors identity operators onto the two bath qubits.</p>
+<p>No quantum circuit is run here.</p>
+
+</section>
+<section class="doc-section" id="io">
+<h2>Input and output</h2>
+<div class="io"><div class="card"><div class="card-header"><h3>Reads</h3></div><div class="card-body">
+<p>By default the attributes <code>qtmf.num_qubits</code>, <code>qtmf.epsilon_a</code> and <code>qtmf.epsilon_b</code>, all written
+by <em>Thermalization operation</em>. The content is passed through.</p>
+</div></div><div class="card"><div class="card-header"><h3>Writes</h3></div><div class="card-body">
+<p>Attribute <code>qtmf.hamiltonian_json</code>: <code>{"npy_b64": ..., "dims": ...}</code>. On error (fewer than 3 qubits, an odd
+number of qubits, a value that is not a number) the FlowFile goes to <code>failure</code> with <code>qtmf.error</code>.</p>
+</div></div></div>
+</section>
+<section class="doc-section" id="properties">
+<h2>Properties</h2>
+<p>3 properties, 3 required. Bold names are required; NiFi hides properties that do not apply to the current choices and ignores their values. The table shows the defaults and the value set on each canvas box (a highlighted row means the boxes differ).</p>
+<div class="table-wrap"><table class="table summary"><thead><tr><th>Property</th><th>Default</th><th class="lane-col">Canvas: 8. Battery Hamiltonian H_AB</th></tr></thead><tbody><tr><td data-label="Property"><strong><a href="#prop-num-qubits">Num Qubits</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>${qtmf.num_qubits}</code></td><td data-label="8. Battery Hamiltonian H_AB"><code>${qtmf.num_qubits}</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-epsilon-a">Epsilon A</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>${qtmf.epsilon_a}</code></td><td data-label="8. Battery Hamiltonian H_AB"><code>${qtmf.epsilon_a}</code></td></tr><tr><td data-label="Property"><strong><a href="#prop-epsilon-b">Epsilon B</a></strong><span class="hint">free text · Expression Language</span></td><td data-label="Default"><code>${qtmf.epsilon_b}</code></td><td data-label="8. Battery Hamiltonian H_AB"><code>${qtmf.epsilon_b}</code></td></tr></tbody></table></div>
+<section class="card prop" id="prop-num-qubits">
+<div class="card-header"><h3><a class="anchor" href="#prop-num-qubits">Num Qubits</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Total number of qubits.</p>
+
+<p>Total number of qubits <code>N</code>, including the two baths. The default <code>${qtmf.num_qubits}</code> uses the value
+chosen in <em>Thermalization operation</em>. At least 3 are required; use an even number.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-epsilon-a">
+<div class="card-header"><h3><a class="anchor" href="#prop-epsilon-a">Epsilon A</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Energy splitting of the bath-A half of the battery.</p>
+
+<p>Energy splitting of the qubits in the first (bath-A) half of the battery. The default <code>${qtmf.epsilon_a}</code> keeps it equal to
+the bath-A value used in the thermalization.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+<section class="card prop" id="prop-epsilon-b">
+<div class="card-header"><h3><a class="anchor" href="#prop-epsilon-b">Epsilon B</a></h3><span class="badges"><span class="badge badge-primary">Required</span> <span class="badge badge-el">Expression Language</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Energy splitting of the bath-B half of the battery.</p>
+
+<p>Energy splitting of the qubits in the second (bath-B) half of the battery. The default <code>${qtmf.epsilon_b}</code> follows the
+grid point, so the battery changes with the swept <code>epsilon_B</code>.</p>
+
+<dl class="facts"><dt>Expression Language</dt><dd>supported: <code>${attribute}</code> is replaced per FlowFile</dd></dl></div></section>
+</section>
+<section class="doc-section" id="relationships">
+<h2>Relationships</h2>
+<p>Battery Hamiltonian has 3 exits.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Relationship</th><th>When a FlowFile goes here</th><th>On the canvas</th></tr></thead><tbody><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-success badge-success">success</span></td><td data-label="When a FlowFile goes here">The Hamiltonian was built. Goes to the next box (<em>Work topology</em>) together with <code>failure</code>.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">8. Battery Hamiltonian H_AB</span> <span class="dest">→ 9. Work topology</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-failure badge-danger">failure</span></td><td data-label="When a FlowFile goes here">A property is invalid, the number of qubits is too small or odd, or the FlowFile already carried <code>qtmf.error</code>.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">8. Battery Hamiltonian H_AB</span> <span class="dest">→ 9. Work topology</span></div></td></tr><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-original badge-neutral">original</span></td><td data-label="When a FlowFile goes here">The unmodified input FlowFile. Auto-terminated on the canvas.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">8. Battery Hamiltonian H_AB</span> <span class="dest">auto-terminated</span></div></td></tr></tbody></table></div>
+</section>
+<section class="doc-section" id="wiring">
+<h2>How it is wired</h2>
+<div class="card wire"><div class="card-header"><h3>“8. Battery Hamiltonian H_AB”</h3></div><div class="card-body"><div class="wmap-panel"><svg class="wmap" role="group" aria-label="Wiring of 8. Battery Hamiltonian H_AB" viewBox="0 0 814 56" width="100%" style="max-width:814px;height:auto"><defs><marker id="wm6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#c0c9d6"/></marker></defs><path d="M198 28.0 C258.0 28.0 258.0 28.0 318 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm6)"/><path d="M551 28.0 C611.0 28.0 611.0 28.0 671 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm6)"/><g><rect x="318" y="8.0" width="233" height="40" rx="6" fill="#5468df"/><text x="434.5" y="32.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">8. Battery Hamiltonian H_AB</text><title>8. Battery Hamiltonian H_AB</title></g><a href="QTMFCorrelationOperation.html" aria-label="Open 7. Correlation operation"><title>7. Correlation operation</title><rect x="0" y="8.0" width="198" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="99.0" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">7. Correlation operation</text></a><a href="QTMFTopology.html" aria-label="Open 9. Work topology"><title>9. Work topology</title><rect x="671" y="8.0" width="141" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="741.5" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">9. Work topology</text></a><g><rect x="227.0" y="9.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="258.0" y="22.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="227.0" y="29.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="258.0" y="42.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g><g><rect x="580.0" y="9.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="611.0" y="22.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="580.0" y="29.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="611.0" y="42.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g></svg></div><p class="wire-auto muted">auto-terminated: <span class="badge badge-rel badge-rel-original badge-neutral">original</span></p><div class="wire-cols"><div><h4>Receives from</h4><ul class="plain"><li><a href="QTMFCorrelationOperation.html">7. Correlation operation</a> <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → here</li></ul></div><div><h4>Sends to</h4><ul class="plain"><li>here <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → <a href="QTMFTopology.html">9. Work topology</a></li><li class="muted">auto-terminated: <span class="badge badge-rel badge-rel-original badge-neutral">original</span></li></ul></div></div></div></div>
+</section>
+<section class="doc-section" id="related">
+<h2>Related processors</h2>
+<ul class="related"><li><a href="QTMFThermalizationOperation.html">Thermalization operation</a> <code class="type">QTMFThermalizationOperation</code></li><li><a href="QTMFThermalMachineExecutor.html">Thermal machine executor</a> <code class="type">QTMFThermalMachineExecutor</code></li></ul>
+</section>
+<nav class="pager" aria-label="Previous and next processor"><a class="btn btn-outline" href="QTMFCorrelationOperation.html">← Correlation operation</a><a class="btn btn-outline" href="QTMFWorkOperation.html">Work operation →</a></nav>
+<footer class="footer">Generated from the processor classes and the committed canvas by <code>tools/build_processor_docs.py</code>.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#overview">What it does</a></li><li><a href="#io">Input and output</a></li><li><a href="#properties">Properties</a><ul class="toc-sub"><li><a href="#prop-num-qubits">Num Qubits</a></li><li><a href="#prop-epsilon-a">Epsilon A</a></li><li><a href="#prop-epsilon-b">Epsilon B</a></li></ul></li><li><a href="#relationships">Relationships</a></li><li><a href="#wiring">How it is wired</a></li><li><a href="#related">Related</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track execution progress (QTMFProgressReport) · QTMF processor library</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="navbar">
+<a class="brand" href="index.html"><svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="4" fill="#fff"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(35 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-35 14 14)"/></svg><span class="brand-name">Quanifi QTMF</span><sup>docs</sup></a>
+<nav class="navbar-links" aria-label="Project"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="qtmf-flow.html">Flow guide</a><a href="simulators-and-hardware.html">Simulators and hardware</a></nav>
+<span class="navbar-spacer"></span>
+<form class="navbar-search" id="search-nav" role="search" onsubmit="return false"><label class="visually-hidden" for="q-nav">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-nav" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-nav" aria-expanded="false"><ul class="search-results" id="res-nav" role="listbox" aria-label="Search results" hidden></ul></form>
+<button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14"/></svg><span>Menu</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Processors">
+<form class="navbar-search sidebar-search" id="search-side" role="search" onsubmit="return false"><label class="visually-hidden" for="q-side">Search the library</label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q-side" type="search" placeholder="Search boxes, properties…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="res-side" aria-expanded="false"><ul class="search-results" id="res-side" role="listbox" aria-label="Search results" hidden></ul></form>
+<p class="side-group" id="nav-library">Library</p><ul aria-labelledby="nav-library">
+<li><a href="index.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="qtmf-flow.html">Flow guide</a></li><li><a href="simulators-and-hardware.html">Simulators and hardware</a></li></ul>
+<p class="side-group" id="nav-input">Input grid</p><ul aria-labelledby="nav-input">
+<li><a href="ThermalMachineParameterGrid.html" title="ThermalMachineParameterGrid">Parameter grid</a></li>
+</ul>
+<p class="side-group" id="nav-specs">Physics specifications (steps 5 to 10)</p><ul aria-labelledby="nav-specs">
+<li><a href="QTMFThermalizationOperation.html" title="QTMFThermalizationOperation">Thermalization operation</a></li>
+<li><a href="QTMFTopology.html" title="QTMFTopology">Topology</a></li>
+<li><a href="QTMFCorrelationOperation.html" title="QTMFCorrelationOperation">Correlation operation</a></li>
+<li><a href="QTMFHamiltonian.html" title="QTMFHamiltonian">Battery Hamiltonian</a></li>
+<li><a href="QTMFWorkOperation.html" title="QTMFWorkOperation">Work operation</a></li>
+</ul>
+<p class="side-group" id="nav-execution">Execution (steps 11 to 13)</p><ul aria-labelledby="nav-execution">
+<li><a href="QTMFThermalMachineExecutor.html" title="QTMFThermalMachineExecutor">Thermal machine executor</a></li>
+<li><a href="QTMFProgressReport.html" title="QTMFProgressReport" aria-current="page" class="current">Track execution progress</a></li>
+</ul>
+<p class="side-group" id="nav-results">Baseline check and report (steps 14 to 16)</p><ul aria-labelledby="nav-results">
+<li><a href="QTMFBaselineCheck.html" title="QTMFBaselineCheck">Compare with baseline</a></li>
+<li><a href="QTMFReport.html" title="QTMFReport">Write HTML, CSV and plot</a></li>
+</ul>
+</nav>
+<main class="content" id="content">
+<div class="title-block"><h1 class="title">Track execution progress <code class="type">QTMFProgressReport</code></h1>
+<p class="badges"><span class="badge badge-qats">Step 12</span> <span class="badge badge-neutral">version 0.1.0</span></p>
+<p class="lead">Publishes a live HTML progress page for each run from the executor's checkpoints and hands the checkpoint back to the executor unchanged.</p>
+<p class="meta">On the canvas: “12. Track execution progress”.</p></div>
+<section class="doc-section" id="overview">
+<h2>What it does</h2>
+
+<p>The executor can take minutes (many Adam epochs) or hours (hardware queues), so it reports progress as it goes. Whenever it returns a
+<code>continue</code> or <code>waiting</code> checkpoint, that FlowFile passes through this box on its way back to the executor. The box writes a live page, a snapshot and a trace and then returns the checkpoint.</p>
+<p>It never changes the bytes of the checkpoint or the fragment attributes, runs no quantum circuit and cannot make a run fail: if it cannot write (a read-only
+folder, an invalid ID), it logs a warning and the checkpoint is passed on anyway.</p>
+<p>The files go under <code>&lt;Reports Directory&gt;/live/&lt;run id&gt;/</code>: an <code>index.html</code> progress page (status, phase, epoch, the
+energy trace, hardware job ID and submitted shots when relevant), a snapshot JSON and the trace of accepted epochs as CSV. An index of all runs sits at
+<code>&lt;Reports Directory&gt;/live/index.html</code>; in the Docker deployment that is
+<code>http://localhost:8454/thermal-machine-qtmf/live/index.html</code>.</p>
+<p>This box sits in a loop with the executor and must be wired both ways: the executor's <code>continue</code> and <code>waiting</code> go into it, and its single <code>success</code> exit goes back to the executor.</p>
+
+</section>
+<section class="doc-section" id="io">
+<h2>Input and output</h2>
+<div class="io"><div class="card"><div class="card-header"><h3>Reads</h3></div><div class="card-body">
+<p>A checkpoint FlowFile from the executor: JSON content with the run state, plus the attributes <code>qtmf.run_id</code> or
+<code>qtmf.live_run_id</code>.</p>
+</div></div><div class="card"><div class="card-header"><h3>Writes</h3></div><div class="card-body">
+<p>The same content, byte for byte, with two added attributes: <code>qtmf.live_run_id</code> and <code>qtmf.live_path</code> (the path of the progress page).</p>
+</div></div></div>
+</section>
+<section class="doc-section" id="properties">
+<h2>Properties</h2>
+<p>1 property, 1 required. Bold names are required; NiFi hides properties that do not apply to the current choices and ignores their values. The table shows the defaults and the value set on each canvas box (a highlighted row means the boxes differ).</p>
+<div class="table-wrap"><table class="table summary"><thead><tr><th>Property</th><th>Default</th><th class="lane-col">Canvas: 12. Track execution progress</th></tr></thead><tbody><tr><td data-label="Property"><strong><a href="#prop-reports-directory">Reports Directory</a></strong><span class="hint">free text</span></td><td data-label="Default"><code>reports/thermal-machine-qtmf</code></td><td data-label="12. Track execution progress"><code>reports/thermal-machine-qtmf</code></td></tr></tbody></table></div>
+<section class="card prop" id="prop-reports-directory">
+<div class="card-header"><h3><a class="anchor" href="#prop-reports-directory">Reports Directory</a></h3><span class="badges"><span class="badge badge-primary">Required</span></span></div>
+<div class="card-body">
+<p class="tooltip"><strong>NiFi tooltip</strong> Folder for live progress HTML pages; match QTMFThermalMachineExecutor and QTMFReport.</p>
+
+<p>Folder under which the <code>live/</code> progress pages are written. It does not support Expression Language. Use the same value as the executor's
+and the report box's <b>Reports Directory</b> so that the live pages and the final report are in one place. The default is a relative path, which is relative to NiFi's working directory
+(in Docker, the mounted reports folder).</p>
+
+<div class="examples"><h4>Examples</h4><dl>
+<dt><code>reports/thermal-machine-qtmf</code></dt><dd>The default and the value on the canvas.</dd>
+</dl></div>
+<dl class="facts"><dt>Expression Language</dt><dd>not supported: type a literal value</dd></dl></div></section>
+</section>
+<section class="doc-section" id="relationships">
+<h2>Relationships</h2>
+<p>Track execution progress has 1 exit.</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Relationship</th><th>When a FlowFile goes here</th><th>On the canvas</th></tr></thead><tbody><tr><td data-label="Relationship"><span class="badge badge-rel badge-rel-success badge-success">success</span></td><td data-label="When a FlowFile goes here">The checkpoint, unchanged, goes back to <em>Thermal machine executor</em>. This is the only exit; it is also used when the page could not be written.</td><td data-label="On the canvas"><div class="canvas-line"><span class="lane">12. Track execution progress</span> <span class="dest">→ 11. Thermal machine executor</span></div></td></tr></tbody></table></div>
+</section>
+<section class="doc-section" id="wiring">
+<h2>How it is wired</h2>
+<div class="card wire"><div class="card-header"><h3>“12. Track execution progress”</h3></div><div class="card-body"><div class="wmap-panel"><svg class="wmap" role="group" aria-label="Wiring of 12. Track execution progress" viewBox="0 0 934 56" width="100%" style="max-width:934px;height:auto"><defs><marker id="wm9" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#c0c9d6"/></marker></defs><path d="M226 28.0 C286.0 28.0 286.0 28.0 346 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm9)"/><path d="M586 28.0 C646.0 28.0 646.0 28.0 706 28.0" fill="none" stroke="#c0c9d6" stroke-width="1.5" marker-end="url(#wm9)"/><g><rect x="346" y="8.0" width="240" height="40" rx="6" fill="#5468df"/><text x="466.0" y="32.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">12. Track execution progress</text><title>12. Track execution progress</title></g><a href="QTMFThermalMachineExecutor.html" aria-label="Open 11. Thermal machine executor"><title>11. Thermal machine executor</title><rect x="0" y="8.0" width="226" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="113.0" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">11. Thermal machine executor</text></a><a href="QTMFThermalMachineExecutor.html" aria-label="Open 11. Thermal machine executor"><title>11. Thermal machine executor</title><rect x="706" y="8.0" width="226" height="40" rx="6" fill="#fff" stroke="#cfd6e0"/><text x="819.0" y="32.5" text-anchor="middle" font-size="13" fill="#32325d">11. Thermal machine executor</text></a><g><rect x="252.0" y="9.0" width="68" height="18" rx="8" fill="#e5e8fa"/><text x="286.0" y="22.0" text-anchor="middle" font-size="11" fill="#324cdd">continue</text></g><g><rect x="255.0" y="29.0" width="62" height="18" rx="8" fill="#e5e8fa"/><text x="286.0" y="42.0" text-anchor="middle" font-size="11" fill="#324cdd">waiting</text></g><g><rect x="615.0" y="9.0" width="62" height="18" rx="8" fill="#d3f5e6"/><text x="646.0" y="22.0" text-anchor="middle" font-size="11" fill="#0f7a4c">success</text></g><g><rect x="615.0" y="29.0" width="62" height="18" rx="8" fill="#fde0e6"/><text x="646.0" y="42.0" text-anchor="middle" font-size="11" fill="#c0122f">failure</text></g></svg></div><p class="wire-auto muted">auto-terminated: <span class="badge badge-rel badge-rel-original badge-neutral">original</span></p><div class="wire-cols"><div><h4>Receives from</h4><ul class="plain"><li><a href="QTMFThermalMachineExecutor.html">11. Thermal machine executor</a> <span class="badge badge-rel badge-rel-continue badge-primary">continue</span> <span class="badge badge-rel badge-rel-waiting badge-primary">waiting</span> → here</li></ul></div><div><h4>Sends to</h4><ul class="plain"><li>here <span class="badge badge-rel badge-rel-success badge-success">success</span> <span class="badge badge-rel badge-rel-failure badge-danger">failure</span> → <a href="QTMFThermalMachineExecutor.html">11. Thermal machine executor</a></li><li class="muted">auto-terminated: <span class="badge badge-rel badge-rel-original badge-neutral">original</span></li></ul></div></div></div></div>
+</section>
+<section class="doc-section" id="related">
+<h2>Related processors</h2>
+<ul class="related"><li><a href="QTMFThermalMachineExecutor.html">Thermal machine executor</a> <code class="type">QTMFThermalMachineExecutor</code></li><li><a href="QTMFReport.html">Write HTML, CSV and plot</a> <code class="type">QTMFReport</code></li></ul>
+</section>
+<nav class="pager" aria-label="Previous and next processor"><a class="btn btn-outline" href="QTMFThermalMachineExecutor.html">← Thermal machine executor</a><a class="btn btn-outline" href="QTMFBaselineCheck.html">Compare with baseline →</a></nav>
+<footer class="footer">Generated from the processor classes and the committed canvas by <code>tools/build_processor_docs.py</code>.</footer>
+</main>
+<aside class="toc" aria-label="On this page">
+<ul><li><a href="#overview">What it does</a></li><li><a href="#io">Input and output</a></li><li><a href="#properties">Properties</a><ul class="toc-sub"><li><a href="#prop-reports-directory">Reports Directory</a></li></ul></li><li><a href="#relationships">Relationships</a></li><li><a href="#wiring">How it is wired</a></li><li><a href="#related">Related</a></li></ul>
+</aside>
+</div>
+<script src="search-index.js" defer></script>
+<script src="docs.js" defer></script>
+</body>
+</html>
