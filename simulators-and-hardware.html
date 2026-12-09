@@ -89,8 +89,8 @@
 <section class="doc-section guide-section" id="hardware-credentials-and-polling">
 <h2>Hardware credentials and polling</h2>
 <ul>
-<li><strong>IBM Quantum:</strong> select <code>Hardware Provider = IBM</code>, set <code>Device</code> (discover via <code>uv run --locked python tools/qtmf_execution.py devices IBM</code>), and enter your masked <strong>IBM API Key</strong> and optional <strong>IBM Instance</strong> directly in step 11's Properties tab (or set <code>QISKIT_IBM_TOKEN</code> / <code>QISKIT_IBM_INSTANCE</code> in the environment of the NiFi process). Uses <code>SamplerV2</code> in Open-Plan-compatible job mode (no session opened) and submits initial-state and optimized final-state circuits together in a single batched job.</li>
-<li><strong>IQM Resonance:</strong> select <code>Hardware Provider = IQM</code>, set <code>Device</code> and <code>IQM Server URL</code>, and enter your masked <strong>IQM Token</strong> in step 11's Properties tab (or set <code>IQM_TOKEN</code> in the environment). Runs through the isolated <code>iqm-runtime</code> QPY 13 worker bridge.</li>
+<li><strong>IBM Quantum:</strong> select <code>Hardware Provider = IBM</code>, choose a processor in <code>IBM Device</code> (default <code>ibm_fez</code>; also <code>ibm_marrakesh</code>, <code>ibm_kingston</code>, <code>ibm_pittsburgh</code>, <code>ibm_boston</code>, <code>ibm_aachen</code>, <code>ibm_miami</code>, or <code>custom</code> via <code>Custom IBM Device</code>; discover live via <code>uv run --locked python tools/qtmf_execution.py devices IBM</code>), and enter your masked <strong>IBM API Key</strong> and optional <strong>IBM Instance</strong> directly in step 11's Properties tab (or set <code>QISKIT_IBM_TOKEN</code> / <code>QISKIT_IBM_INSTANCE</code> in the environment of the NiFi process). Uses <code>SamplerV2</code> in Open-Plan-compatible job mode (no session opened) and submits initial-state and optimized final-state circuits together in a single batched job.</li>
+<li><strong>IQM Resonance:</strong> select <code>Hardware Provider = IQM</code>, choose a computer in <code>IQM Device</code> (default <code>garnet</code>; also <code>emerald</code>, <code>sirius</code>, <code>spark</code>, or <code>custom</code> via <code>Custom IQM Device</code>) and <code>IQM Server URL</code>, and enter your masked <strong>IQM Token</strong> in step 11's Properties tab (or set <code>IQM_TOKEN</code> in the environment). Runs through the isolated <code>iqm-runtime</code> QPY 13 worker bridge.</li>
 <li><strong>Non-blocking progress &amp; pause/resume:</strong> pending hardware jobs yield NiFi scheduling (<code>2 sec</code>) and circulate through <code>waiting → 12. Track execution progress → 11. Thermal machine executor</code> without blocking a Python bridge thread. Operators manage active runs with the command-line tool of the code repository (<code>status</code>, <code>pause</code>, <code>resume</code> and <code>attach-job</code> for a run ID); the section on pausing and resuming below describes what each does.</li>
 </ul>
 </section>
@@ -100,7 +100,7 @@
 <ol>
 <li>Stop the executor, then right-click it and choose <strong>Configure</strong>, then open the <strong>Properties</strong> tab.</li>
 <li>Set <strong>Workflow</strong> to <code>simulator_then_hardware</code> or <code>hardware_only</code>. The hardware properties appear; NiFi hides them for <code>simulator_only</code>.</li>
-<li>Set <strong>Hardware Provider</strong> to <code>IBM</code> or <code>IQM</code> and enter the <strong>Device</strong> name.</li>
+<li>Set <strong>Hardware Provider</strong> to <code>IBM</code> or <code>IQM</code>, then choose the computer from <strong>IBM Device</strong> (default <code>ibm_fez</code>) or <strong>IQM Device</strong> (default <code>garnet</code>), or select <code>custom</code> to enter another backend name in <strong>Custom IBM Device</strong> / <strong>Custom IQM Device</strong>.</li>
 <li>
 <p>IBM Quantum: paste your key into <strong>IBM API Key</strong>. Optionally set <strong>IBM Instance</strong> (the cloud instance CRN) or <strong>IBM Account</strong> (a saved account name).
     IQM Resonance: check <strong>IQM Server URL</strong> (the default is the public service) and paste your key into <strong>IQM Token</strong>.</p>
@@ -202,11 +202,11 @@ Results from a hardware or noisy workflow are new points: they are not expected 
 </tr>
 <tr>
 <td>Simulator optimization, IBM final measurement</td>
-<td><code>Workflow = simulator_then_hardware</code>, <code>Hardware Provider = IBM</code>, <code>Device = &lt;your device&gt;</code>, <code>IBM API Key = &lt;your key&gt;</code></td>
+<td><code>Workflow = simulator_then_hardware</code>, <code>Hardware Provider = IBM</code>, <code>IBM Device = ibm_fez</code>, <code>IBM API Key = &lt;your key&gt;</code></td>
 </tr>
 <tr>
 <td>Hardware throughout, on IQM</td>
-<td><code>Workflow = hardware_only</code>, <code>Hardware Provider = IQM</code>, <code>Device = &lt;your device&gt;</code>, <code>IQM Token = &lt;your token&gt;</code></td>
+<td><code>Workflow = hardware_only</code>, <code>Hardware Provider = IQM</code>, <code>IQM Device = garnet</code>, <code>IQM Token = &lt;your token&gt;</code></td>
 </tr>
 </tbody>
 </table></div></section>
