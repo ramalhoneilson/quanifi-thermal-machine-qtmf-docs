@@ -67,7 +67,7 @@ executor component (<code>QTMFThermalMachineExecutor</code>) across local simula
 <pre tabindex="0"><code class="language-sh">uv run --locked python experiments/thermal_machine/deploy.py          # add --base-image &lt;tag&gt; to use a locally built base
 uv run --locked python experiments/thermal_machine/run_simple.py demo # also: point, full, custom --grid, --set
 </code></pre>
-<p>Report: http://localhost:8454/thermal-machine-qtmf/ (live progress: http://localhost:8454/thermal-machine-qtmf/live/index.html).
+<p>Reports: http://localhost:8454/ (all runs, newest first; latest sweep: http://localhost:8454/thermal-machine-qtmf/; live progress: http://localhost:8454/thermal-machine-qtmf/live/index.html).
 NiFi: https://localhost:8452/nifi/ (user <code>admin</code>, password <code>quanifisenha</code>).
 Manually: start every processor except step 1, then right-click step 1, Run Once.</p>
 <p>Report HTML separates the compact result table from expandable energy, baseline, and

@@ -83,7 +83,7 @@ It builds the image, starts NiFi and verifies the live demo. At the end, open
 <strong>https://localhost:8452/nifi/</strong> and sign in with user <code>admin</code>, password
 <code>quanifisenha</code> (unless you set <code>THERMAL_NIFI_PASSWORD</code>). Open the process group
 <strong>"Thermal machine — original OOP framework (PennyLane/QuTiP)"</strong>. Accept the local
-self-signed certificate warning. Reports are at <strong>http://localhost:8454/thermal-machine-qtmf/</strong>.</p>
+self-signed certificate warning. Reports are at <strong>http://localhost:8454/</strong>: every run, newest first (the latest sweep is at http://localhost:8454/thermal-machine-qtmf/).</p>
 <p>(<code>setup.cmd</code> calls <code>setup.ps1</code> with the execution policy bypassed for that one call.
 In <code>cmd.exe</code> use <code>setup.cmd</code>.)</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="guide-table">
@@ -165,6 +165,10 @@ Then, from this repository's folder, run <code>just</code> to list the tasks.</p
 <tr>
 <td><code>just stop</code> / <code>just start</code></td>
 <td>Stop / resume the deployment, retaining flow and reports</td>
+</tr>
+<tr>
+<td><code>just viewer</code></td>
+<td>Restart only the report viewer, applying viewer or Compose changes</td>
 </tr>
 <tr>
 <td><code>just canvas</code></td>
@@ -262,9 +266,9 @@ It takes seconds (about 6 s measured) and ends with <code>passed</code>. Matplot
 <p>This one command, step by step:</p>
 <ol>
 <li>writes the login password (fixed <code>quanifisenha</code>, or <code>THERMAL_NIFI_PASSWORD</code> from your environment; it replaces any older random value) and a random NiFi key (kept on later runs) into the gitignored <code>experiments/out/thermal_machine/.env</code>;</li>
-<li>stages the processors (the pinned framework's <code>nifi_extensions</code> plus this repository's <code>QTMF*</code> processors) and the stopped canvas into <code>experiments/out/thermal_machine/build-qtmf-2026-11-18/</code>;</li>
+<li>stages the processors (this repository's <code>QTMF*</code> processors plus a demo palette of framework Grover, QFT, QPE and simulator components, all listed in <code>experiments/thermal_machine/processors-qtmf.txt</code>; the palette components appear in NiFi but are not on the canvas) and the stopped canvas into <code>experiments/out/thermal_machine/build-qtmf-2026-11-18/</code>;</li>
 <li>builds the Docker image <code>quanifi-thermal-machine:qtmf-2026-11-18</code> on top of the published <code>ghcr.io/saeg/quanifi-nifi:0.2.1</code> (pulled automatically, pinned by digest) and pre-installs the Python environments;</li>
-<li>starts the Compose project <code>thermal-machine</code>: container <code>quanifi-thermal-machine</code> (NiFi, https://localhost:8452) and <code>quanifi-thermal-reports</code> (report viewer, http://localhost:8454). Existing flow state is first saved to <code>experiments/out/thermal_machine/deployment-backups/</code>.</li>
+<li>starts the Compose project <code>thermal-machine</code>: container <code>quanifi-thermal-machine</code> (NiFi, https://localhost:8452) and <code>quanifi-thermal-reports</code> (read-only report viewer listing all runs, http://localhost:8454). Existing flow state is first saved to <code>experiments/out/thermal_machine/deployment-backups/</code>.</li>
 </ol>
 <p>Measured time on a fast connection: the build took under 2 minutes (base image pull about 40 s, Python environments about 45 s);
 expect 5 to 15 minutes on a slow one. The command ends with <code>Deployed canvas: ...</code> and the two URLs. NiFi then needs
@@ -310,8 +314,21 @@ expect 5 to 15 minutes on a slow one. The command ends with <code>Deployed canva
 </ol>
 <h3 id="8-open-the-report">8. Open the report</h3>
 <ul>
-<li>Latest run: <strong>http://localhost:8454/thermal-machine-qtmf/</strong> (<code>index.html</code> always shows the most recent report); a run is <code>&lt;Grid Name&gt;.html</code> (plus <code>.csv</code>, <code>.json</code>, <code>.png</code>). Reusing a Grid Name overwrites that report; <code>run_simple.py</code> always appends a UTC timestamp, so script runs never overwrite.</li>
-<li>The same files are on the host in <code>experiments/out/thermal_machine/reports/thermal-machine-qtmf/</code>.</li>
+<li>
+<p>Report home: <strong>http://localhost:8454/</strong> lists the newest runs first:</p>
+<ul>
+<li>thermal machine sweeps (points, status, baseline verdict, matched points, backend, files)</li>
+<li>each execution of a flow's <code>QuanifiReport</code> processor (one row per run card; one file such as <code>report.html</code> collects many runs)</li>
+<li>point executions still in progress</li>
+</ul>
+<p>Click a sweep to open its report, or a flow run to see that run alone. The filter box narrows all tables, the page refreshes every 10 seconds (untick <strong>Auto-refresh</strong> to stop), and times are UTC.</p>
+</li>
+<li>
+<p>Latest sweep: <strong>http://localhost:8454/thermal-machine-qtmf/</strong> (<code>index.html</code> always shows the most recent report); a run is <code>&lt;Grid Name&gt;.html</code> (plus <code>.csv</code>, <code>.json</code>, <code>.png</code>). Reusing a Grid Name overwrites that report; <code>run_simple.py</code> always appends a UTC timestamp, so script runs never overwrite.</p>
+</li>
+<li>Files keep their URLs, e.g. <code>http://localhost:8454/report.html</code> for a whole QuanifiReport file.</li>
+<li>The same files are on the host in <code>experiments/out/thermal_machine/reports/</code>, with sweeps in <code>thermal-machine-qtmf/</code>.</li>
+<li>The viewer is <code>experiments/thermal_machine/report_viewer/report_viewer.py</code> (Python standard library only). It is mounted read-only into <code>quanifi-thermal-reports</code> and never writes to the reports folder. <code>just start</code>, <code>just deploy</code> and <code>setup --sync</code> all refresh the viewer; <code>just viewer</code> restarts only the viewer.</li>
 <li>The HTML shows a compact work/convergence table and expandable energy/baseline
     details. Tables scroll within the report on narrow screens. Displayed values are
     rounded with readable subscripts and exponents; hover shows the stored value,
@@ -406,8 +423,12 @@ at a file with the same schema.</p>
 <td><code>dc stop</code></td>
 </tr>
 <tr>
+<td>Restart only the report viewer (after viewer or Compose changes)</td>
+<td><code>dc up -d --no-deps --force-recreate reports</code></td>
+</tr>
+<tr>
 <td>Start again</td>
-<td><code>dc start</code>, then run step 7a (it restarts the processors; processors do not auto-start)</td>
+<td><code>dc start</code> then <code>dc up -d --no-deps --force-recreate reports</code> (<code>just start</code> does both), then run step 7a (it restarts the processors; processors do not auto-start)</td>
 </tr>
 <tr>
 <td>Remove the containers (keeps the NiFi volume and reports)</td>
@@ -427,6 +448,7 @@ at a file with the same schema.</p>
 </tr>
 </tbody>
 </table></div>
+<p>After <code>git pull</code> in an existing clone, <code>just start</code> (or <code>setup --deploy</code>) applies the new report viewer at http://localhost:8454/.</p>
 <p>Only the project <code>thermal-machine</code> and the two containers above are touched; other Docker projects are not.</p>
 </section>
 <section class="doc-section guide-section" id="troubleshooting">
